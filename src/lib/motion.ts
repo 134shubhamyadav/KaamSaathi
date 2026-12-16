@@ -66,3 +66,18 @@ export const POPOVER_VARIANTS: Variants = {
     transition: { duration: 0.12, ease: EASE_OUT_EXPO },
   },
 };
+
+export const SECTION_REVEAL: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const VIEWPORT_ONCE = {
+  once: true,
+  amount: "some",
+} as const;
+

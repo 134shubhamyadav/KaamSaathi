@@ -31,6 +31,9 @@ interface WorkspaceContextValue {
   transactions: Transaction[];
   goals: SavingsGoal[];
   activeProfileId: string;
+  viewMode: "landing" | "app";
+  enterWorkspace: (profileId?: string, route?: ActiveRoute) => void;
+  exitToLanding: () => void;
   activeRoute: ActiveRoute;
   setActiveRoute: (route: ActiveRoute) => void;
   language: Language;
@@ -94,6 +97,15 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return buildDefaultWorkspace();
   });
 
+  const [viewMode, setViewMode] = useState<"landing" | "app">(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("demo") === "1" || params.get("app") === "1") return "app";
+    } catch {
+      // ignore
+    }
+    return "landing";
+  });
   const [activeRoute, setActiveRoute] = useState<ActiveRoute>("dashboard");
   const [availableProviders, setAvailableProviders] = useState<AiProviderOption[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
@@ -168,6 +180,18 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         language: target.profile.language,
       };
     });
+  };
+
+  const enterWorkspace = (profileId?: string, route: ActiveRoute = "dashboard") => {
+    if (profileId) {
+      switchProfile(profileId);
+    }
+    setActiveRoute(route);
+    setViewMode("app");
+  };
+
+  const exitToLanding = () => {
+    setViewMode("landing");
   };
 
   const setLanguage = (lang: Language) => {
@@ -411,6 +435,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         transactions: activeBundle.transactions,
         goals: activeBundle.goals,
         activeProfileId: workspace.activeProfileId,
+        viewMode,
+        enterWorkspace,
+        exitToLanding,
         activeRoute,
         setActiveRoute,
         language: workspace.language,

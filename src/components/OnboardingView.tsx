@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronRight, UserCheck, UserPlus } from "lucide-react";
 import { useWorkspace } from "../context/WorkspaceContext";
 import { formatINR } from "../lib/financeEngine";
+import { UI_COPY, getOccupationLabel } from "../lib/i18n";
 import { EASE_OUT_EXPO } from "../lib/motion";
 import type { Language, Occupation, SavingsGoal, Transaction, WorkerProfile } from "../types/finance";
 import { WorkerAvatar } from "./AppShell";
@@ -22,31 +23,56 @@ const PLATFORM_OPTIONS = [
   "Freelance / Direct",
 ];
 
-const GOAL_TEMPLATES = [
-  "Build 2-month emergency safety buffer",
-  "Save for vehicle maintenance & tyres",
-  "Pay off two-wheeler / cab EMI early",
-  "Family medical & school reserve",
-  "Upgrade to EV scooter / vehicle downpayment",
-];
+const GOAL_TEMPLATES_BY_LANG: Record<Language, string[]> = {
+  en: [
+    "Build 2-month emergency safety buffer",
+    "Save for vehicle maintenance & tyres",
+    "Pay off two-wheeler / cab EMI early",
+    "Family medical & school reserve",
+    "Upgrade to EV scooter / vehicle downpayment",
+  ],
+  hi: [
+    "2 महीने का आपातकालीन सुरक्षा बफ़र बनाना",
+    "वाहन सर्विस और टायर के लिए बचत",
+    "बाइक / कैब की EMI समय से पहले चुकाना",
+    "परिवार के स्वास्थ्य और स्कूल के लिए फंड",
+    "EV स्कूटर / नए वाहन के डाउनपेमेंट की बचत",
+  ],
+  mr: [
+    "2 महिन्यांचा आपत्कालीन सुरक्षा बफर तयार करणे",
+    "वाहन सर्व्हिस आणि टायरसाठी बचत",
+    "दुचाकी / कॅबचे कर्ज लवकर फेडणे",
+    "कुटुंबाच्या आरोग्य व शिक्षणासाठी निधी",
+    "EV स्कूटर / नवीन वाहनाच्या डाऊनपेमेंटसाठी बचत",
+  ],
+};
 
 export const OnboardingView: React.FC = () => {
-  const { bundles, activeProfileId, switchProfile, createWorkerProfile, setActiveRoute } =
-    useWorkspace();
+  const {
+    bundles,
+    activeProfileId,
+    switchProfile,
+    createWorkerProfile,
+    setActiveRoute,
+    language: uiLang,
+  } = useWorkspace();
+
+  const m = UI_COPY[uiLang].modules;
+  const goalTemplates = GOAL_TEMPLATES_BY_LANG[uiLang] ?? GOAL_TEMPLATES_BY_LANG.en;
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [name, setName] = useState("");
   const [age, setAge] = useState(28);
   const [city, setCity] = useState("Mumbai");
   const [occupation, setOccupation] = useState<Occupation>("Delivery Partner");
-  const [language, setLanguage] = useState<Language>("en");
+  const [preferredLang, setPreferredLang] = useState<Language>(uiLang);
   const [platforms, setPlatforms] = useState<string[]>(["Zomato", "Swiggy"]);
   const [monthlyIncomeTarget, setMonthlyIncomeTarget] = useState(25000);
   const [monthlyFixedObligations, setMonthlyFixedObligations] = useState(9000);
   const [currentBalance, setCurrentBalance] = useState(5000);
   const [emergencySavings, setEmergencySavings] = useState(6000);
   const [existingMonthlyEmi, setExistingMonthlyEmi] = useState(2500);
-  const [selectedGoals, setSelectedGoals] = useState<string[]>([GOAL_TEMPLATES[0]]);
+  const [selectedGoals, setSelectedGoals] = useState<string[]>([goalTemplates[0]]);
   const [seedSampleHistory, setSeedSampleHistory] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,12 +86,24 @@ export const OnboardingView: React.FC = () => {
 
   const handleFinish = () => {
     if (!name.trim()) {
-      setError("Please enter the worker's full name.");
+      setError(
+        uiLang === "hi"
+          ? "कृपया वर्कर का पूरा नाम दर्ज करें।"
+          : uiLang === "mr"
+          ? "कृपया कामगाराचे पूर्ण नाव टाका."
+          : "Please enter the worker's full name."
+      );
       setStep(1);
       return;
     }
     if (platforms.length === 0) {
-      setError("Select at least one work platform.");
+      setError(
+        uiLang === "hi"
+          ? "कृपया कम से कम एक काम का प्लेटफ़ॉर्म चुनें।"
+          : uiLang === "mr"
+          ? "कृपया किमान एक कामाचे प्लॅटफॉर्म निवडा."
+          : "Select at least one work platform."
+      );
       setStep(2);
       return;
     }
@@ -77,7 +115,7 @@ export const OnboardingView: React.FC = () => {
       age: Math.max(18, Math.min(75, age)),
       city: city.trim() || "India",
       occupation,
-      language,
+      language: preferredLang,
       avatarUrl: "",
       platforms,
       monthlyIncomeTarget: Math.max(3000, monthlyIncomeTarget),
@@ -91,11 +129,10 @@ export const OnboardingView: React.FC = () => {
 
     const initialTxns: Transaction[] = [];
     if (seedSampleHistory) {
-      // Seed 21 days of realistic baseline shifts from user's target so charts/KaamScore have starting points
       const dailyEarn = Math.round(newProfile.monthlyIncomeTarget / 26);
       const dailyExp = Math.round(Math.max(180, newProfile.monthlyFixedObligations / 45));
       for (let d = 20; d >= 1; d--) {
-        if (d % 7 === 3) continue; // 1 rest day per week
+        if (d % 7 === 3) continue;
         const dt = new Date();
         dt.setDate(dt.getDate() - d);
         const iso = dt.toISOString().slice(0, 10);
@@ -151,12 +188,10 @@ export const OnboardingView: React.FC = () => {
       {/* Quick Demo Persona Selector */}
       <div>
         <div className="mb-3">
-          <h2 className="font-display text-xl font-bold text-slate-900">
-            Instant Demo Worker Profiles
+          <h2 className="font-display text-2xl font-extrabold text-[#071B35] tracking-tight">
+            {m.onboardingTitle}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Switch between three realistic 90-day gig worker personas—every dashboard, KaamScore, forecast, and AI conversation updates immediately.
-          </p>
+          <p className="text-xs text-[#667085] mt-1">{m.onboardingSub}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -165,10 +200,10 @@ export const OnboardingView: React.FC = () => {
             return (
               <div
                 key={profile.id}
-                className={`bg-white rounded-xl p-5 border transition-colors flex flex-col justify-between ${
+                className={`ks-card p-5 transition-all flex flex-col justify-between ${
                   isSelected
-                    ? "border-[#00BAF2] ring-2 ring-[#00BAF2]/20"
-                    : "border-slate-200 hover:border-slate-300"
+                    ? "border-[#00BAF2] ring-2 ring-[#00BAF2]/25"
+                    : "hover:border-[#CBD5E1]"
                 }`}
               >
                 <div>
@@ -179,37 +214,54 @@ export const OnboardingView: React.FC = () => {
                       sizeClass="w-12 h-12"
                     />
                     <div className="min-w-0">
-                      <div className="font-display font-semibold text-sm text-slate-900 truncate">
+                      <div className="font-display font-bold text-sm text-[#071B35] truncate">
                         {profile.name}
                       </div>
-                      <div className="text-xs text-slate-500">
-                        {profile.city} · {profile.occupation}
+                      <div className="text-xs text-[#667085]">
+                        {profile.city} · {getOccupationLabel(profile.occupation, uiLang)}
                       </div>
                     </div>
                   </div>
-                  <div className="mt-4 space-y-1.5 text-xs text-slate-600">
+                  <div className="mt-4 space-y-1.5 text-xs text-[#667085]">
                     <div className="flex justify-between">
-                      <span>Platforms</span>
-                      <span className="font-medium text-slate-900">
+                      <span>{UI_COPY[uiLang].dashboard.colPlatform}</span>
+                      <span className="font-medium text-[#101828]">
                         {profile.platforms.slice(0, 2).join(", ")}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Emergency Fund</span>
-                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                      <span>{UI_COPY[uiLang].dashboard.emergencyFund}</span>
+                      <span className="font-mono font-semibold text-[#071B35] tabular-nums">
                         {formatINR(profile.emergencySavings)}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Monthly EMI</span>
-                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                      <span>
+                        {uiLang === "hi"
+                          ? "मासिक EMI"
+                          : uiLang === "mr"
+                          ? "मासिक EMI"
+                          : "Monthly EMI"}
+                      </span>
+                      <span className="font-mono font-semibold text-[#071B35] tabular-nums">
                         {formatINR(profile.existingMonthlyEmi)}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Ledger History</span>
-                      <span className="font-mono text-slate-700 tabular-nums">
-                        {transactions.length} entries
+                      <span>
+                        {uiLang === "hi"
+                          ? "लेन-देन इतिहास"
+                          : uiLang === "mr"
+                          ? "व्यवहार नोंदी"
+                          : "Ledger History"}
+                      </span>
+                      <span className="font-mono text-[#101828] tabular-nums">
+                        {transactions.length}{" "}
+                        {uiLang === "hi"
+                          ? "प्रविष्टियाँ"
+                          : uiLang === "mr"
+                          ? "नोंदी"
+                          : "entries"}
                       </span>
                     </div>
                   </div>
@@ -221,14 +273,26 @@ export const OnboardingView: React.FC = () => {
                     switchProfile(profile.id);
                     setActiveRoute("dashboard");
                   }}
-                  className={`mt-4 w-full py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                  className={`mt-4 w-full py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-[#00BAF2]/15 text-[#002E6E]"
-                      : "bg-[#002E6E] text-white hover:bg-[#0B1F42]"
+                      ? "bg-[#00BAF2]/15 text-[#071B35]"
+                      : "bg-[#071B35] text-white hover:bg-[#102844]"
                   }`}
                 >
                   <UserCheck className="w-3.5 h-3.5" />
-                  <span>{isSelected ? "Active Profile — View Dashboard" : `Switch to ${profile.name.split(" ")[0]}`}</span>
+                  <span>
+                    {isSelected
+                      ? uiLang === "hi"
+                        ? "सक्रिय प्रोफ़ाइल — डैशबोर्ड देखें"
+                        : uiLang === "mr"
+                        ? "सक्रिय प्रोफाइल — डॅशबोर्ड पहा"
+                        : "Active Profile — View Dashboard"
+                      : uiLang === "hi"
+                      ? `${profile.name.split(" ")[0]} पर स्विच करें`
+                      : uiLang === "mr"
+                      ? `${profile.name.split(" ")[0]} वर स्विच करा`
+                      : `Switch to ${profile.name.split(" ")[0]}`}
+                  </span>
                 </button>
               </div>
             );
@@ -237,15 +301,19 @@ export const OnboardingView: React.FC = () => {
       </div>
 
       {/* Multi-Step Custom Worker Onboarding */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 max-w-3xl">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-slate-200">
+      <div className="ks-card-elevated p-6 sm:p-7 max-w-3xl">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-[#E7ECF2]">
           <div>
-            <h3 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+            <h3 className="font-display text-lg font-bold text-[#071B35] flex items-center gap-2">
               <UserPlus className="w-5 h-5 text-[#00BAF2]" />
-              <span>Onboard a New Gig Worker</span>
+              <span>{m.customSetupTitle}</span>
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Set up personalized income targets, language preference, and safety-net goals.
+            <p className="text-xs text-[#667085] mt-0.5">
+              {uiLang === "hi"
+                ? "अपनी आय का लक्ष्य, भाषा और सुरक्षा लक्ष्य चुनें।"
+                : uiLang === "mr"
+                ? "तुमचे उत्पन्न लक्ष्य, भाषा आणि सुरक्षा उद्दिष्टे निवडा."
+                : "Set up personalized income targets, language preference, and safety-net goals."}
             </p>
           </div>
           <SegmentedControl<1 | 2 | 3>
@@ -253,15 +321,34 @@ export const OnboardingView: React.FC = () => {
             value={step}
             onChange={setStep}
             options={[
-              { value: 1, label: "1. Profile" },
-              { value: 2, label: "2. Cash Flow" },
-              { value: 3, label: "3. Goals" },
+              {
+                value: 1,
+                label:
+                  uiLang === "hi" ? "1. प्रोफ़ाइल" : uiLang === "mr" ? "1. प्रोफाइल" : "1. Profile",
+              },
+              {
+                value: 2,
+                label:
+                  uiLang === "hi" ? "2. कैश फ़्लो" : uiLang === "mr" ? "2. कॅश फ्लो" : "2. Cash Flow",
+              },
+              {
+                value: 3,
+                label: uiLang === "hi" ? "3. लक्ष्य" : uiLang === "mr" ? "3. उद्दिष्टे" : "3. Goals",
+              },
             ]}
           />
         </div>
 
+        {/* 3-step visual progress track */}
+        <div className="mt-4 w-full h-1.5 bg-[#F5F7FB] rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[#00BAF2] rounded-full transition-all duration-300"
+            style={{ width: `${Math.round((step / 3) * 100)}%` }}
+          />
+        </div>
+
         {error && (
-          <div className="mt-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+          <div className="mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
             {error}
           </div>
         )}
@@ -276,273 +363,337 @@ export const OnboardingView: React.FC = () => {
               transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
               className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4"
             >
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-slate-700 mb-1">Full Name</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setError(null);
-                }}
-                placeholder="e.g., Vikram Patil"
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00BAF2]/40"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Age</label>
-              <input
-                type="number"
-                min={18}
-                max={70}
-                value={age}
-                onChange={(e) => setAge(Number(e.target.value))}
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00BAF2]/40"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">City</label>
-              <input
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="Mumbai, Pune, Bengaluru, Delhi..."
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00BAF2]/40"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Primary Work Type</label>
-              <select
-                value={occupation}
-                onChange={(e) => setOccupation(e.target.value as Occupation)}
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#00BAF2]/40"
-              >
-                <option value="Delivery Partner">Delivery Partner</option>
-                <option value="Cab Driver">Cab Driver</option>
-                <option value="Logistics Worker">Logistics Worker</option>
-                <option value="Freelancer">Freelancer</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Preferred Assistant Language
-              </label>
-              <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as Language)}
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#00BAF2]/40"
-              >
-                <option value="en">English</option>
-                <option value="hi">Hindi (हिन्दी)</option>
-                <option value="mr">Marathi (मराठी)</option>
-              </select>
-            </div>
-
-            <div className="sm:col-span-2 flex justify-end pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (!name.trim()) {
-                    setError("Enter a name to continue.");
-                    return;
-                  }
-                  setError(null);
-                  setStep(2);
-                }}
-                className="px-5 py-2.5 rounded-lg bg-[#002E6E] text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-[#0B1F42]"
-              >
-                <span>Next: Income & Expenses</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-        {step === 2 && (
-          <motion.div
-            key="step-2"
-            initial={{ opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -10 }}
-            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-            className="mt-5 space-y-5"
-          >
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-2">
-                Active Gig Platforms
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {PLATFORM_OPTIONS.map((p) => {
-                  const selected = platforms.includes(p);
-                  return (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => togglePlatform(p)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-                        selected
-                          ? "bg-[#002E6E] text-white border-[#002E6E]"
-                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                      }`}
-                    >
-                      {p}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Target Monthly Income (₹)
-                </label>
-                <input
-                  type="number"
-                  value={monthlyIncomeTarget}
-                  onChange={(e) => setMonthlyIncomeTarget(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-200 rounded-lg"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Fixed Monthly Expenses — Rent & Bills (₹)
-                </label>
-                <input
-                  type="number"
-                  value={monthlyFixedObligations}
-                  onChange={(e) => setMonthlyFixedObligations(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-200 rounded-lg"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Current Liquid Balance (₹)
-                </label>
-                <input
-                  type="number"
-                  value={currentBalance}
-                  onChange={(e) => setCurrentBalance(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-200 rounded-lg"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Current Emergency Savings (₹)
-                </label>
-                <input
-                  type="number"
-                  value={emergencySavings}
-                  onChange={(e) => setEmergencySavings(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-200 rounded-lg"
-                />
-              </div>
-
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Existing Monthly Loan / Vehicle EMI (₹)
+                <label className="block text-xs font-medium text-[#101828] mb-1">
+                  {uiLang === "hi" ? "पूरा नाम" : uiLang === "mr" ? "पूर्ण नाव" : "Full Name"}
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setError(null);
+                  }}
+                  placeholder={
+                    uiLang === "hi"
+                      ? "जैसे: विक्रम पाटिल"
+                      : uiLang === "mr"
+                      ? "उदा. विक्रम पाटील"
+                      : "e.g., Vikram Patil"
+                  }
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#101828] mb-1">
+                  {uiLang === "hi" ? "उम्र" : uiLang === "mr" ? "वय" : "Age"}
                 </label>
                 <input
                   type="number"
-                  value={existingMonthlyEmi}
-                  onChange={(e) => setExistingMonthlyEmi(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-200 rounded-lg"
+                  min={18}
+                  max={70}
+                  value={age}
+                  onChange={(e) => setAge(Number(e.target.value))}
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
                 />
               </div>
-            </div>
 
-            <div className="flex items-center justify-between pt-2">
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700"
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={() => setStep(3)}
-                className="px-5 py-2.5 rounded-lg bg-[#002E6E] text-white text-xs font-semibold flex items-center gap-1.5"
-              >
-                <span>Next: Goals & Finish</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-        {step === 3 && (
-          <motion.div
-            key="step-3"
-            initial={{ opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -10 }}
-            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-            className="mt-5 space-y-5"
-          >
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-2">
-                Select Primary Financial Goals
-              </label>
-              <div className="space-y-2">
-                {GOAL_TEMPLATES.map((g) => {
-                  const selected = selectedGoals.includes(g);
-                  return (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => toggleGoal(g)}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg border text-xs font-medium text-left transition-colors ${
-                        selected
-                          ? "border-[#002E6E] bg-[#00BAF2]/10 text-[#002E6E]"
-                          : "border-slate-200 text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      <span>{g}</span>
-                      {selected && <Check className="w-4 h-4" />}
-                    </button>
-                  );
-                })}
+              <div>
+                <label className="block text-xs font-medium text-[#101828] mb-1">
+                  {uiLang === "hi" ? "शहर" : uiLang === "mr" ? "शहर" : "City"}
+                </label>
+                <input
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Mumbai, Pune, Bengaluru, Delhi..."
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                />
               </div>
-            </div>
 
-            <label className="flex items-start gap-2.5 p-3 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={seedSampleHistory}
-                onChange={(e) => setSeedSampleHistory(e.target.checked)}
-                className="mt-0.5"
-              />
-              <span className="text-xs text-slate-700 leading-relaxed">
-                Pre-populate 20 starter daily shifts from my income target (recommended so KaamScore and 7-day forecast are ready immediately; you can upload real statements anytime).
-              </span>
-            </label>
+              <div>
+                <label className="block text-xs font-medium text-[#101828] mb-1">
+                  {uiLang === "hi"
+                    ? "मुख्य काम का प्रकार"
+                    : uiLang === "mr"
+                    ? "मुख्य कामाचा प्रकार"
+                    : "Primary Work Type"}
+                </label>
+                <select
+                  value={occupation}
+                  onChange={(e) => setOccupation(e.target.value as Occupation)}
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#E7ECF2] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                >
+                  <option value="Delivery Partner">
+                    {getOccupationLabel("Delivery Partner", uiLang)}
+                  </option>
+                  <option value="Cab Driver">{getOccupationLabel("Cab Driver", uiLang)}</option>
+                  <option value="Logistics Worker">
+                    {getOccupationLabel("Logistics Worker", uiLang)}
+                  </option>
+                  <option value="Freelancer">{getOccupationLabel("Freelancer", uiLang)}</option>
+                </select>
+              </div>
 
-            <div className="flex items-center justify-between pt-2">
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700"
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={handleFinish}
-                className="px-5 py-2.5 rounded-lg bg-[#0D9488] text-white text-xs font-semibold hover:bg-[#0F766E] transition-colors"
-              >
-                Create Worker Workspace
-              </button>
-            </div>
-          </motion.div>
-        )}
+              <div>
+                <label className="block text-xs font-medium text-[#101828] mb-1">
+                  {uiLang === "hi"
+                    ? "पसंदीदा भाषा"
+                    : uiLang === "mr"
+                    ? "आवडती भाषा"
+                    : "Preferred Assistant Language"}
+                </label>
+                <select
+                  value={preferredLang}
+                  onChange={(e) => setPreferredLang(e.target.value as Language)}
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#E7ECF2] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                >
+                  <option value="en">English</option>
+                  <option value="hi">Hindi (हिन्दी)</option>
+                  <option value="mr">Marathi (मराठी)</option>
+                </select>
+              </div>
+
+              <div className="sm:col-span-2 flex justify-end pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!name.trim()) {
+                      setError(
+                        uiLang === "hi"
+                          ? "आगे बढ़ने के लिए नाम लिखें।"
+                          : uiLang === "mr"
+                          ? "पुढे जाण्यासाठी नाव टाका."
+                          : "Enter a name to continue."
+                      );
+                      return;
+                    }
+                    setError(null);
+                    setStep(2);
+                  }}
+                  className="px-5 py-2.5 rounded-xl bg-[#071B35] text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-[#102844] cursor-pointer transition-colors"
+                >
+                  <span>{m.nextStep}</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 2 && (
+            <motion.div
+              key="step-2"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+              className="mt-5 space-y-5"
+            >
+              <div>
+                <label className="block text-xs font-medium text-[#101828] mb-2">
+                  {uiLang === "hi"
+                    ? "सक्रिय गिग प्लेटफ़ॉर्म चुनें"
+                    : uiLang === "mr"
+                    ? "सक्रिय गिग प्लॅटफॉर्म निवडा"
+                    : "Active Gig Platforms"}
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {PLATFORM_OPTIONS.map((p) => {
+                    const selected = platforms.includes(p);
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => togglePlatform(p)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+                          selected
+                            ? "bg-[#071B35] text-white border-[#071B35]"
+                            : "bg-white text-[#101828] border-[#E7ECF2] hover:bg-[#F5F7FB]"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-[#101828] mb-1">
+                    {uiLang === "hi"
+                      ? "मासिक कमाई लक्ष्य (₹)"
+                      : uiLang === "mr"
+                      ? "मासिक उत्पन्न लक्ष्य (₹)"
+                      : "Target Monthly Income (₹)"}
+                  </label>
+                  <input
+                    type="number"
+                    value={monthlyIncomeTarget}
+                    onChange={(e) => setMonthlyIncomeTarget(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#101828] mb-1">
+                    {uiLang === "hi"
+                      ? "तय मासिक खर्च — किराया व बिल (₹)"
+                      : uiLang === "mr"
+                      ? "निश्चित मासिक खर्च — भाडे व बिले (₹)"
+                      : "Fixed Monthly Expenses — Rent & Bills (₹)"}
+                  </label>
+                  <input
+                    type="number"
+                    value={monthlyFixedObligations}
+                    onChange={(e) => setMonthlyFixedObligations(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#101828] mb-1">
+                    {uiLang === "hi"
+                      ? "मौजूदा नकद बैलेंस (₹)"
+                      : uiLang === "mr"
+                      ? "सध्याचा रोख बॅलन्स (₹)"
+                      : "Current Liquid Balance (₹)"}
+                  </label>
+                  <input
+                    type="number"
+                    value={currentBalance}
+                    onChange={(e) => setCurrentBalance(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#101828] mb-1">
+                    {uiLang === "hi"
+                      ? "मौजूदा आपातकालीन बचत (₹)"
+                      : uiLang === "mr"
+                      ? "सध्याची आपत्कालीन बचत (₹)"
+                      : "Current Emergency Savings (₹)"}
+                  </label>
+                  <input
+                    type="number"
+                    value={emergencySavings}
+                    onChange={(e) => setEmergencySavings(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-[#101828] mb-1">
+                    {uiLang === "hi"
+                      ? "मौजूदा मासिक लोन / वाहन EMI (₹)"
+                      : uiLang === "mr"
+                      ? "सध्याचा मासिक कर्ज / वाहन EMI (₹)"
+                      : "Existing Monthly Loan / Vehicle EMI (₹)"}
+                  </label>
+                  <input
+                    type="number"
+                    value={existingMonthlyEmi}
+                    onChange={(e) => setExistingMonthlyEmi(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="px-4 py-2 rounded-xl border border-[#E7ECF2] text-xs font-semibold text-[#667085] hover:text-[#101828] cursor-pointer"
+                >
+                  {m.backStep}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep(3)}
+                  className="px-5 py-2.5 rounded-xl bg-[#071B35] text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-[#102844] cursor-pointer transition-colors"
+                >
+                  <span>{m.nextStep}</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 3 && (
+            <motion.div
+              key="step-3"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+              className="mt-5 space-y-5"
+            >
+              <div>
+                <label className="block text-xs font-medium text-[#101828] mb-2">
+                  {uiLang === "hi"
+                    ? "मुख्य वित्तीय लक्ष्य चुनें"
+                    : uiLang === "mr"
+                    ? "मुख्य आर्थिक उद्दिष्टे निवडा"
+                    : "Select Primary Financial Goals"}
+                </label>
+                <div className="space-y-2">
+                  {goalTemplates.map((g) => {
+                    const selected = selectedGoals.includes(g);
+                    return (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => toggleGoal(g)}
+                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-medium text-left transition-colors cursor-pointer ${
+                          selected
+                            ? "border-[#071B35] bg-[#00BAF2]/10 text-[#071B35]"
+                            : "border-[#E7ECF2] text-[#101828] hover:bg-[#F5F7FB]"
+                        }`}
+                      >
+                        <span>{g}</span>
+                        {selected && <Check className="w-4 h-4" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#F5F7FB] border border-[#E7ECF2] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={seedSampleHistory}
+                  onChange={(e) => setSeedSampleHistory(e.target.checked)}
+                  className="mt-0.5"
+                />
+                <span className="text-xs text-[#101828] leading-relaxed">
+                  {uiLang === "hi"
+                    ? "मेरी कमाई लक्ष्य के अनुसार 20 शुरुआती दैनिक शिफ्ट जोड़ें (अनुशंसित, ताकि कामस्कोर व 7-दिन का अनुमान तुरंत तैयार हो)।"
+                    : uiLang === "mr"
+                    ? "माझ्या उत्पन्न लक्ष्यानुसार 20 सुरुवातीच्या दैनिक शिफ्ट जोडा (शिफारस केलेले, जेणेकरून कामस्कोअर आणि 7-दिवसांचा अंदाज लगेच दिसेल)."
+                    : "Pre-populate 20 starter daily shifts from my income target (recommended so KaamScore and 7-day forecast are ready immediately; you can upload real statements anytime)."}
+                </span>
+              </label>
+
+              <div className="flex items-center justify-between pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="px-4 py-2 rounded-xl border border-[#E7ECF2] text-xs font-semibold text-[#667085] hover:text-[#101828] cursor-pointer"
+                >
+                  {m.backStep}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleFinish}
+                  className="px-5 py-2.5 rounded-xl bg-[#14B8A6] text-white text-xs font-semibold hover:bg-[#0D9488] transition-colors cursor-pointer"
+                >
+                  {m.createWorkspaceBtn}
+                </button>
+              </div>
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
     </motion.div>

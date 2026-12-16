@@ -13,10 +13,13 @@ import {
 import { AlertTriangle, CheckCircle2, SlidersHorizontal } from "lucide-react";
 import { useWorkspace } from "../context/WorkspaceContext";
 import { computeSevenDayForecast, formatINR } from "../lib/financeEngine";
+import { UI_COPY, getConfidenceLabel } from "../lib/i18n";
 import { AnimatedNumber, SegmentedControl } from "./MotionPrimitives";
 
 export const ForecastView: React.FC = () => {
-  const { activeProfile, transactions } = useWorkspace();
+  const { activeProfile, transactions, language } = useWorkspace();
+  const m = UI_COPY[language].modules;
+  const locale = language === "hi" ? "hi-IN" : language === "mr" ? "mr-IN" : "en-IN";
 
   const [expectedWorkDays, setExpectedWorkDays] = useState(6);
   const [demandMultiplier, setDemandMultiplier] = useState(1);
@@ -32,6 +35,17 @@ export const ForecastView: React.FC = () => {
     [activeProfile, transactions, expectedWorkDays, demandMultiplier, extraPlannedExpense]
   );
 
+  const localizedDays = useMemo(
+    () =>
+      forecast.days.map((d) => ({
+        ...d,
+        localDayName: new Date(`${d.date}T00:00:00`).toLocaleDateString(locale, {
+          weekday: "short",
+        }),
+      })),
+    [forecast.days, locale]
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
@@ -41,34 +55,32 @@ export const ForecastView: React.FC = () => {
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-slate-900">
-            Seven-Day Cash Flow Forecast
+          <h2 className="font-display text-2xl font-extrabold text-[#071B35] tracking-tight">
+            {m.forecastTitle}
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Deterministic projection built from your day-of-week shift earnings, fuel burn, and scheduled EMI/rent reserves.
-          </p>
+          <p className="text-xs text-[#667085] mt-1">{m.forecastSub}</p>
         </div>
-        <div className="text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg px-3.5 py-2 self-start sm:self-auto">
-          Forecast Confidence:{" "}
-          <span className="font-semibold text-[#002E6E]">{forecast.confidence}</span>
+        <div className="text-xs font-medium text-[#667085] bg-white border border-[#E7ECF2] rounded-xl px-4 py-2.5 self-start sm:self-auto">
+          {UI_COPY[language].dashboard.confidenceLabel}{" "}
+          <span className="font-semibold text-[#071B35]">
+            {getConfidenceLabel(forecast.confidence, language)}
+          </span>
         </div>
       </div>
 
       {/* Interactive Scenario Controls */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="ks-card p-6">
         <div className="flex items-center gap-2 mb-4">
           <SlidersHorizontal className="w-4 h-4 text-[#00BAF2]" />
-          <h3 className="font-display font-semibold text-sm text-slate-900">
-            Interactive Next-Week Scenario Adjustments
-          </h3>
+          <h3 className="font-display font-bold text-sm text-[#071B35]">{m.scenarioTitle}</h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
-            <div className="flex justify-between text-xs font-medium text-slate-700 mb-2">
-              <span>Planned Work Days</span>
-              <span className="font-mono font-semibold text-[#002E6E] tabular-nums">
-                {expectedWorkDays} / 7 days
+            <div className="flex justify-between text-xs font-medium text-[#101828] mb-2">
+              <span>{m.plannedWorkDays}</span>
+              <span className="font-mono font-bold text-[#2563EB] tabular-nums">
+                {expectedWorkDays} / 7 {language === "en" ? "days" : language === "hi" ? "दिन" : "दिवस"}
               </span>
             </div>
             <input
@@ -77,33 +89,37 @@ export const ForecastView: React.FC = () => {
               max={7}
               value={expectedWorkDays}
               onChange={(e) => setExpectedWorkDays(Number(e.target.value))}
-              className="w-full accent-[#002E6E]"
+              className="w-full accent-[#071B35] cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-              <span>1 day (Rest)</span>
-              <span>7 days (Full week)</span>
+            <div className="flex justify-between text-[11px] text-[#667085] mt-1">
+              <span>
+                {language === "hi" ? "1 दिन (आराम)" : language === "mr" ? "1 दिवस (विश्रांती)" : "1 day (Rest)"}
+              </span>
+              <span>
+                {language === "hi" ? "7 दिन (पूरा हफ्ता)" : language === "mr" ? "7 दिवस (पूर्ण आठवडा)" : "7 days (Full week)"}
+              </span>
             </div>
           </div>
 
           <div>
-            <div className="text-xs font-medium text-slate-700 mb-2">Demand Condition</div>
+            <div className="text-xs font-medium text-[#101828] mb-2">{m.demandCondition}</div>
             <SegmentedControl<number>
               layoutId="forecast-demand-pill"
               value={demandMultiplier}
               onChange={setDemandMultiplier}
               className="w-full grid grid-cols-3"
               options={[
-                { value: 0.8, label: "Slow (-20%)" },
-                { value: 1, label: "Normal" },
-                { value: 1.2, label: "Surge (+20%)" },
+                { value: 0.8, label: m.demandSlow },
+                { value: 1, label: m.demandNormal },
+                { value: 1.2, label: m.demandSurge },
               ]}
             />
           </div>
 
           <div>
-            <div className="flex justify-between text-xs font-medium text-slate-700 mb-2">
-              <span>Extra Planned Expense (₹)</span>
-              <span className="font-mono font-semibold text-slate-900 tabular-nums">
+            <div className="flex justify-between text-xs font-medium text-[#101828] mb-2">
+              <span>{m.extraExpense}</span>
+              <span className="font-mono font-bold text-[#071B35] tabular-nums">
                 {formatINR(extraPlannedExpense)}
               </span>
             </div>
@@ -114,11 +130,17 @@ export const ForecastView: React.FC = () => {
               step={250}
               value={extraPlannedExpense}
               onChange={(e) => setExtraPlannedExpense(Number(e.target.value))}
-              className="w-full accent-[#002E6E]"
+              className="w-full accent-[#071B35] cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] text-slate-400 mt-1">
+            <div className="flex justify-between text-[11px] text-[#667085] mt-1">
               <span>₹0</span>
-              <span>₹6,000 (e.g. family/repair)</span>
+              <span>
+                {language === "hi"
+                  ? "₹6,000 (परिवार/मरम्मत)"
+                  : language === "mr"
+                  ? "₹6,000 (कुटुंब/दुरुस्ती)"
+                  : "₹6,000 (family/repair)"}
+              </span>
             </div>
           </div>
         </div>
@@ -126,24 +148,42 @@ export const ForecastView: React.FC = () => {
 
       {/* Shortfall Warning or Healthy Status */}
       {forecast.shortfallDaysCount > 0 ? (
-        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-xs text-amber-900">
-          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-xs text-amber-950">
+          <AlertTriangle className="w-5 h-5 text-[#F59E0B] shrink-0 mt-0.5" />
           <div>
             <div className="font-semibold text-sm">
-              Cash Cushion Alert: {forecast.shortfallDaysCount} Day(s) Below ₹1,500 Minimum Buffer
+              {language === "hi"
+                ? `नकदी चेतावनी: ${forecast.shortfallDaysCount} दिन ₹1,500 सुरक्षा बफ़र से नीचे`
+                : language === "mr"
+                ? `कॅश इशारा: ${forecast.shortfallDaysCount} दिवस ₹1,500 सुरक्षित बफरपेक्षा कमी`
+                : `Cash Cushion Alert: ${forecast.shortfallDaysCount} Day(s) Below ₹1,500 Minimum Buffer`}
             </div>
             <p className="mt-1 leading-relaxed">
-              Lowest projected balance hits {formatINR(forecast.lowestProjectedBalance)}. Consider adding 1 extra peak shift or deferring optional spend until after scheduled obligations clear.
+              {language === "hi"
+                ? `अनुमानित सबसे कम बैलेंस ${formatINR(forecast.lowestProjectedBalance)} तक गिर सकता है। 1 अतिरिक्त पीक शिफ्ट जोड़ने या तय किस्तों के बाद अतिरिक्त खर्च करने की सलाह है।`
+                : language === "mr"
+                ? `किमान अंदाजित बॅलन्स ${formatINR(forecast.lowestProjectedBalance)} पर्यंत खाली येऊ शकतो. 1 अतिरिक्त पीक शिफ्ट करणे किंवा नियमित बिले झाल्यावर खर्च करणे फायदेशीर ठरेल.`
+                : `Lowest projected balance hits ${formatINR(forecast.lowestProjectedBalance)}. Consider adding 1 extra peak shift or deferring optional spend until after scheduled obligations clear.`}
             </p>
           </div>
         </div>
       ) : (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-3 text-xs text-emerald-900">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3 text-xs text-emerald-950">
+          <CheckCircle2 className="w-5 h-5 text-[#16A34A] shrink-0 mt-0.5" />
           <div>
-            <div className="font-semibold text-sm">Healthy 7-Day Cash Trajectory</div>
+            <div className="font-semibold text-sm">
+              {language === "hi"
+                ? "7-दिन का कैश फ़्लो संतुलित और सुरक्षित"
+                : language === "mr"
+                ? "7-दिवसांचा कॅश फ्लो संतुलित आणि सुरक्षित"
+                : "Healthy 7-Day Cash Trajectory"}
+            </div>
             <p className="mt-1 leading-relaxed">
-              With {expectedWorkDays} workdays, your balance stays above ₹1,500 every day and closes the week around {formatINR(forecast.projectedEndBalance)}. {forecast.confidenceReason}
+              {language === "hi"
+                ? `${expectedWorkDays} कामकाजी दिनों के साथ आपका बैलेंस हर दिन ₹1,500 से ऊपर रहता है और सप्ताह के अंत में लगभग ${formatINR(forecast.projectedEndBalance)} रहेगा।`
+                : language === "mr"
+                ? `${expectedWorkDays} कामाच्या दिवसांसह तुमचा बॅलन्स दररोज ₹1,500 पेक्षा जास्त राहतो आणि आठवड्याच्या अखेरीस सुमारे ${formatINR(forecast.projectedEndBalance)} होईल.`
+                : `With ${expectedWorkDays} workdays, your balance stays above ₹1,500 every day and closes the week around ${formatINR(forecast.projectedEndBalance)}. ${forecast.confidenceReason}`}
             </p>
           </div>
         </div>
@@ -151,23 +191,23 @@ export const ForecastView: React.FC = () => {
 
       {/* Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500">Expected 7-Day Earnings</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+        <div className="ks-card p-5">
+          <div className="text-xs font-medium text-[#667085]">{m.expected7dEarnings}</div>
+          <div className="mt-1.5 font-mono text-2xl font-bold text-[#071B35] tabular-nums">
             <AnimatedNumber value={forecast.totalExpectedEarnings} formatter={(v) => formatINR(v)} />
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500">Expected Outflow + Obligations</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+        <div className="ks-card p-5">
+          <div className="text-xs font-medium text-[#667085]">{m.expectedOutflow}</div>
+          <div className="mt-1.5 font-mono text-2xl font-bold text-[#071B35] tabular-nums">
             <AnimatedNumber value={forecast.totalExpectedOutflow} formatter={(v) => formatINR(v)} />
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500">Projected Day-7 Balance</div>
+        <div className="ks-dark-panel rounded-2xl p-5">
+          <div className="text-xs font-medium text-[#00BAF2]">{m.projectedDay7}</div>
           <div
-            className={`mt-1 font-mono text-2xl font-bold tabular-nums ${
-              forecast.projectedEndBalance < 1500 ? "text-amber-700" : "text-emerald-700"
+            className={`mt-1.5 font-mono text-2xl font-bold tabular-nums ${
+              forecast.projectedEndBalance < 1500 ? "text-[#F59E0B]" : "text-[#14B8A6]"
             }`}
           >
             <AnimatedNumber value={forecast.projectedEndBalance} formatter={(v) => formatINR(v)} />
@@ -176,78 +216,146 @@ export const ForecastView: React.FC = () => {
       </div>
 
       {/* Projected Balance Chart */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
-        <h3 className="font-display font-semibold text-base text-slate-900 mb-4">
-          Projected Daily Account Balance
+      <div className="ks-card p-6">
+        <h3 className="font-display font-bold text-base text-[#071B35] mb-4">
+          {m.dailyBalanceChart}
         </h3>
-        <ResponsiveContainer width="100%" height={240}>
-          <AreaChart data={forecast.days} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
+        <ResponsiveContainer width="100%" height={245}>
+          <AreaChart data={localizedDays} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
             <defs>
-              <linearGradient id="balGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0D9488" stopOpacity={0.25} />
-                <stop offset="95%" stopColor="#0D9488" stopOpacity={0} />
+              <linearGradient id="ksBalGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#14B8A6" stopOpacity={0.28} />
+                <stop offset="95%" stopColor="#14B8A6" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-            <XAxis dataKey="dayName" tick={{ fontSize: 12, fill: "#475569" }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => `₹${v}`} />
-            <Tooltip formatter={(val) => formatINR(Number(val ?? 0))} />
-            <ReferenceLine y={1500} stroke="#D97706" strokeDasharray="4 4" label={{ value: "Safety Floor ₹1,500", position: "insideTopRight", fill: "#B45309", fontSize: 11 }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E7ECF2" vertical={false} />
+            <XAxis
+              dataKey="localDayName"
+              tick={{ fontSize: 12, fill: "#667085" }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              tick={{ fontSize: 11, fill: "#667085" }}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(v) => `₹${v}`}
+            />
+            <Tooltip
+              formatter={(val) => formatINR(Number(val ?? 0))}
+              contentStyle={{
+                backgroundColor: "#071B35",
+                borderRadius: "12px",
+                border: "1px solid rgba(255,255,255,0.12)",
+                color: "#F8FAFC",
+                fontSize: "12px",
+              }}
+              itemStyle={{ color: "#F8FAFC" }}
+              labelStyle={{ color: "#94A3B8" }}
+            />
+            <ReferenceLine
+              y={1500}
+              stroke="#F59E0B"
+              strokeDasharray="4 4"
+              label={{
+                value:
+                  language === "hi"
+                    ? "सुरक्षा सीमा ₹1,500"
+                    : language === "mr"
+                    ? "सुरक्षित पातळी ₹1,500"
+                    : "Safety Floor ₹1,500",
+                position: "insideTopRight",
+                fill: "#B45309",
+                fontSize: 11,
+              }}
+            />
             <Area
               type="monotone"
               dataKey="projectedBalance"
-              name="Projected Balance"
-              stroke="#0D9488"
+              name={m.projectedDay7}
+              stroke="#14B8A6"
               strokeWidth={2.5}
-              fill="url(#balGrad)"
+              fill="url(#ksBalGrad)"
             />
           </AreaChart>
         </ResponsiveContainer>
       </div>
 
       {/* Day-by-Day Table */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 overflow-x-auto">
-        <h3 className="font-display font-semibold text-base text-slate-900 mb-3">
-          Day-by-Day Breakdown
+      <div className="ks-card p-6 overflow-x-auto">
+        <h3 className="font-display font-bold text-base text-[#071B35] mb-3">
+          {language === "hi"
+            ? "दिन-वार अनुमान विवरण"
+            : language === "mr"
+            ? "दिवसनिहाय अंदाज तक्ता"
+            : "Day-by-Day Breakdown"}
         </h3>
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-slate-200 text-[11px] font-medium text-slate-500">
-              <th className="py-2.5 pr-4">Day</th>
-              <th className="py-2.5 pr-4">Shift Plan</th>
-              <th className="py-2.5 pr-4 text-right">Expected Earnings</th>
-              <th className="py-2.5 pr-4 text-right">Daily Burn</th>
-              <th className="py-2.5 pr-4">Obligations</th>
-              <th className="py-2.5 text-right">Projected Balance</th>
+            <tr className="border-b border-[#E7ECF2] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+              <th className="py-2.5 pr-4">
+                {language === "hi" ? "दिन" : language === "mr" ? "दिवस" : "Day"}
+              </th>
+              <th className="py-2.5 pr-4">
+                {language === "hi" ? "शिफ्ट योजना" : language === "mr" ? "शिफ्ट नियोजन" : "Shift Plan"}
+              </th>
+              <th className="py-2.5 pr-4 text-right">{m.expected7dEarnings}</th>
+              <th className="py-2.5 pr-4 text-right">
+                {language === "hi" ? "दैनिक खर्च" : language === "mr" ? "दैनिक खर्च" : "Daily Burn"}
+              </th>
+              <th className="py-2.5 pr-4">
+                {language === "hi" ? "तय किस्त / किराया" : language === "mr" ? "निश्चित देयके" : "Obligations"}
+              </th>
+              <th className="py-2.5 text-right">{m.projectedDay7}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
-            {forecast.days.map((d) => (
-              <tr key={d.date} className={d.shortfallRisk ? "bg-amber-50/60" : ""}>
-                <td className="py-3 pr-4 font-medium text-slate-900 whitespace-nowrap">
-                  {d.dayName} <span className="text-slate-400 font-mono">· {d.date.slice(5)}</span>
+          <tbody className="divide-y divide-[#E7ECF2]/70">
+            {localizedDays.map((d) => (
+              <tr
+                key={d.date}
+                className={d.shortfallRisk ? "bg-amber-50/70" : "hover:bg-[#F5F7FB]/70"}
+              >
+                <td className="py-3 pr-4 font-medium text-[#071B35] whitespace-nowrap">
+                  {d.localDayName}{" "}
+                  <span className="text-[#667085] font-mono">· {d.date.slice(5)}</span>
                 </td>
-                <td className="py-3 pr-4 text-slate-600 whitespace-nowrap">
-                  {d.isWorkDay ? "Active Shift" : "Rest Day"}
+                <td className="py-3 pr-4 text-[#667085] whitespace-nowrap">
+                  {d.isWorkDay
+                    ? language === "hi"
+                      ? "सक्रिय शिफ्ट"
+                      : language === "mr"
+                      ? "सक्रिय शिफ्ट"
+                      : "Active Shift"
+                    : language === "hi"
+                    ? "आराम का दिन"
+                    : language === "mr"
+                    ? "विश्रांतीचा दिवस"
+                    : "Rest Day"}
                 </td>
-                <td className="py-3 pr-4 text-right font-mono text-emerald-700 tabular-nums">
+                <td className="py-3 pr-4 text-right font-mono text-[#16A34A] tabular-nums">
                   +{formatINR(d.expectedEarnings)}
                 </td>
-                <td className="py-3 pr-4 text-right font-mono text-slate-700 tabular-nums">
+                <td className="py-3 pr-4 text-right font-mono text-[#101828] tabular-nums">
                   -{formatINR(d.expectedExpenses)}
                 </td>
-                <td className="py-3 pr-4 text-slate-600 whitespace-nowrap tabular-nums">
+                <td className="py-3 pr-4 text-[#667085] whitespace-nowrap tabular-nums">
                   {d.scheduledObligation > 0
                     ? `${d.obligationLabel} (-${formatINR(d.scheduledObligation)})`
                     : "—"}
                 </td>
                 <td
-                  className={`py-3 text-right font-mono font-semibold tabular-nums ${
-                    d.shortfallRisk ? "text-amber-700" : "text-slate-900"
+                  className={`py-3 text-right font-mono font-bold tabular-nums ${
+                    d.shortfallRisk ? "text-[#F59E0B]" : "text-[#071B35]"
                   }`}
                 >
                   {formatINR(d.projectedBalance)}
-                  {d.shortfallRisk ? " (Tight)" : ""}
+                  {d.shortfallRisk
+                    ? language === "hi"
+                      ? " (दबाव)"
+                      : language === "mr"
+                      ? " (तणाव)"
+                      : " (Tight)"
+                    : ""}
                 </td>
               </tr>
             ))}

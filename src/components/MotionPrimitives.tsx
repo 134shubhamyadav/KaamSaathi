@@ -56,7 +56,7 @@ export function SegmentedControl<T extends string | number>({
 }: SegmentedControlProps<T>) {
   return (
     <div
-      className={`inline-flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 ${className}`}
+      className={`inline-flex items-center bg-[#F5F7FB] p-1 rounded-xl border border-[#E7ECF2] ${className}`}
       role="group"
     >
       {options.map((opt) => {
@@ -66,15 +66,15 @@ export function SegmentedControl<T extends string | number>({
             key={String(opt.value)}
             type="button"
             onClick={() => onChange(opt.value)}
-            className={`relative px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 z-10 ${
-              active ? "text-[#002E6E]" : "text-slate-600 hover:text-slate-900"
+            className={`relative px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 z-10 cursor-pointer ${
+              active ? "text-[#071B35]" : "text-[#667085] hover:text-[#101828]"
             } ${buttonClassName}`}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 bg-white rounded-md shadow-xs -z-10"
+                className="absolute inset-0 bg-white rounded-lg shadow-xs -z-10"
               />
             )}
             {opt.label}
@@ -100,7 +100,7 @@ export const VoiceWaveform: React.FC<VoiceWaveformProps> = ({
     mode === "listening"
       ? "bg-[#00BAF2]"
       : mode === "speaking"
-      ? "bg-[#0D9488]"
+      ? "bg-[#14B8A6]"
       : "bg-slate-400/50";
 
   return (

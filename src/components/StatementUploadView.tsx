@@ -12,7 +12,7 @@ import {
 import { buildSampleCsvStatement } from "../data/demoProfiles";
 import { buildTxnFingerprint, useWorkspace } from "../context/WorkspaceContext";
 import { formatINR } from "../lib/financeEngine";
-import { CATEGORY_LABELS } from "../lib/i18n";
+import { CATEGORY_LABELS, CATEGORY_LABELS_BY_LANG, UI_COPY } from "../lib/i18n";
 import type { Transaction, TransactionCategory } from "../types/finance";
 
 interface StagedRow {
@@ -30,7 +30,12 @@ interface StagedRow {
 }
 
 export const StatementUploadView: React.FC = () => {
-  const { activeProfile, transactions, addTransactions, setActiveRoute } = useWorkspace();
+  const { activeProfile, transactions, addTransactions, setActiveRoute, language } = useWorkspace();
+  const copy = UI_COPY[language];
+  const m = copy.modules;
+  const d = copy.dashboard;
+  const catMap = CATEGORY_LABELS_BY_LANG[language];
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [uploading, setUploading] = useState(false);
@@ -87,16 +92,20 @@ export const StatementUploadView: React.FC = () => {
         throw new Error(data?.error || "Failed to parse uploaded statement.");
       }
 
-      const mapped: StagedRow[] = (data.rows || []).map(
-        (r: Omit<StagedRow, "include">) => ({
-          ...r,
-          category: (r.category in CATEGORY_LABELS ? r.category : "other") as TransactionCategory,
-          include: !r.isDuplicate,
-        })
-      );
+      const mapped: StagedRow[] = (data.rows || []).map((r: Omit<StagedRow, "include">) => ({
+        ...r,
+        category: (r.category in CATEGORY_LABELS ? r.category : "other") as TransactionCategory,
+        include: !r.isDuplicate,
+      }));
 
       setStagedRows(mapped);
-      setParseSummary(data.summary || `Extracted ${mapped.length} transactions.`);
+      setParseSummary(
+        language === "hi"
+          ? `${mapped.length} लेन-देन निकाले गए।`
+          : language === "mr"
+          ? `${mapped.length} व्यवहार काढण्यात आले.`
+          : data.summary || `Extracted ${mapped.length} transactions.`
+      );
       setParserMethod(data.parserMethod || "Parser");
     } catch (err) {
       setParseError(err instanceof Error ? err.message : "Upload failed.");
@@ -137,16 +146,30 @@ export const StatementUploadView: React.FC = () => {
       }));
 
     if (toImport.length === 0) {
-      setParseError("No non-duplicate rows selected to import.");
+      setParseError(
+        language === "hi"
+          ? "इंपोर्ट करने के लिए कोई मान्य पंक्ति चयनित नहीं है।"
+          : language === "mr"
+          ? "इम्पोर्ट करण्यासाठी कोणतीही वैध नोंद निवडलेली नाही."
+          : "No non-duplicate rows selected to import."
+      );
       return;
     }
 
     const { addedCount, skippedDuplicates } = addTransactions(toImport);
     setStagedRows([]);
     setCommitMessage(
-      `Imported ${addedCount} transaction(s) into ${activeProfile.name}'s ledger.${
-        skippedDuplicates > 0 ? ` Skipped ${skippedDuplicates} duplicate(s).` : ""
-      }`
+      language === "hi"
+        ? `${activeProfile.name} के खाते में ${addedCount} लेन-देन जोड़े गए।${
+            skippedDuplicates > 0 ? ` ${skippedDuplicates} डुप्लीकेट हटाए गए।` : ""
+          }`
+        : language === "mr"
+        ? `${activeProfile.name} यांच्या खात्यात ${addedCount} नोंदी जोडल्या.${
+            skippedDuplicates > 0 ? ` ${skippedDuplicates} डुप्लिकेट वगळल्या.` : ""
+          }`
+        : `Imported ${addedCount} transaction(s) into ${activeProfile.name}'s ledger.${
+            skippedDuplicates > 0 ? ` Skipped ${skippedDuplicates} duplicate(s).` : ""
+          }`
     );
   };
 
@@ -165,7 +188,13 @@ export const StatementUploadView: React.FC = () => {
     e.preventDefault();
     const amt = Math.round(Number(manualAmount));
     if (!Number.isFinite(amt) || amt <= 0) {
-      setParseError("Enter a valid positive INR amount.");
+      setParseError(
+        language === "hi"
+          ? "कृपया सही धनात्मक राशि (₹) दर्ज करें।"
+          : language === "mr"
+          ? "कृपया वैध रक्कम (₹) टाका."
+          : "Enter a valid positive INR amount."
+      );
       return;
     }
 
@@ -184,7 +213,11 @@ export const StatementUploadView: React.FC = () => {
     setParseError(null);
     setCommitMessage(
       addedCount > 0
-        ? `Added ${formatINR(amt)} (${manualType}) to ${activeProfile.name}'s ledger.`
+        ? language === "hi"
+          ? `${activeProfile.name} के खाते में ${formatINR(amt)} जोड़ा गया।`
+          : language === "mr"
+          ? `${activeProfile.name} यांच्या खात्यात ${formatINR(amt)} नोंदवले.`
+          : `Added ${formatINR(amt)} (${manualType}) to ${activeProfile.name}'s ledger.`
         : `Skipped duplicate entry (${skippedDuplicates}).`
     );
   };
@@ -198,53 +231,55 @@ export const StatementUploadView: React.FC = () => {
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-slate-900">
-            Payout Statement Ingestion
+          <h2 className="font-display text-2xl font-extrabold text-[#071B35] tracking-tight">
+            {m.statementsTitle}
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Upload CSV, XLSX, or PDF statements from Zomato, Swiggy, Uber, Ola, or bank UPI passbooks. Review confidence scores and edit before confirming.
-          </p>
+          <p className="text-xs text-[#667085] mt-1">{m.statementsSub}</p>
         </div>
         <button
           type="button"
           onClick={handleDownloadSampleCsv}
-          className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-2 self-start sm:self-auto whitespace-nowrap"
+          className="px-4 py-2.5 rounded-xl border border-[#E7ECF2] bg-white hover:bg-[#F5F7FB] text-xs font-semibold text-[#071B35] flex items-center gap-2 self-start sm:self-auto whitespace-nowrap cursor-pointer"
         >
-          <Download className="w-3.5 h-3.5" />
-          <span>Download Sample CSV</span>
+          <Download className="w-3.5 h-3.5 text-[#2563EB]" />
+          <span>{m.sampleCsvBtn}</span>
         </button>
       </div>
 
       {commitMessage && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-2.5 text-xs font-medium text-emerald-900">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
             <span>{commitMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setActiveRoute("dashboard")}
-            className="text-xs font-semibold text-emerald-800 hover:underline self-start sm:self-auto"
+            className="text-xs font-semibold text-emerald-800 hover:underline self-start sm:self-auto cursor-pointer"
           >
-            View Updated Dashboard →
+            {language === "hi"
+              ? "अपडेटेड डैशबोर्ड देखें →"
+              : language === "mr"
+              ? "अपडेटेड डॅशबोर्ड पहा →"
+              : "View Updated Dashboard →"}
           </button>
         </div>
       )}
 
       {parseError && (
-        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-center gap-2.5 text-xs text-rose-900">
-          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-2.5 text-xs text-rose-900">
+          <AlertCircle className="w-4 h-4 text-[#EF4444] shrink-0" />
           <span>{parseError}</span>
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Upload Dropzone */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6">
+        <div className="lg:col-span-7 ks-card p-6">
           <div className="flex items-center gap-2 mb-4">
             <FileSpreadsheet className="w-4 h-4 text-[#00BAF2]" />
-            <h3 className="font-display font-semibold text-base text-slate-900">
-              Upload Statement File (CSV, XLSX, PDF)
+            <h3 className="font-display font-bold text-base text-[#071B35]">
+              {m.dropzoneTitle}
             </h3>
           </div>
 
@@ -256,7 +291,7 @@ export const StatementUploadView: React.FC = () => {
               if (f) handleFileSelected(f);
             }}
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-slate-300 hover:border-[#00BAF2] rounded-xl p-8 text-center cursor-pointer transition-colors bg-slate-50/50"
+            className="border-2 border-dashed border-[#E7ECF2] hover:border-[#00BAF2] rounded-2xl p-10 text-center cursor-pointer transition-colors bg-[#F5F7FB]/80"
           >
             <input
               ref={fileInputRef}
@@ -269,44 +304,54 @@ export const StatementUploadView: React.FC = () => {
                 e.target.value = "";
               }}
             />
-            <UploadCloud className="w-9 h-9 text-[#002E6E] mx-auto mb-3" />
-            <p className="text-sm font-semibold text-slate-900">
-              {uploading ? "Extracting transactions..." : "Click to choose or drag & drop statement"}
+            <div className="w-12 h-12 rounded-2xl bg-[#071B35] text-[#00BAF2] flex items-center justify-center mx-auto mb-3 shadow-xs">
+              <UploadCloud className="w-6 h-6" />
+            </div>
+            <p className="text-sm font-bold text-[#071B35]">
+              {uploading
+                ? language === "hi"
+                  ? "लेन-देन निकाले जा रहे हैं..."
+                  : language === "mr"
+                  ? "व्यवहार काढले जात आहेत..."
+                  : "Extracting transactions..."
+                : m.chooseFileBtn}
             </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Supports CSV, Excel (.xlsx/.xls), and PDF up to 10 MB. Duplicate entries are flagged automatically.
-            </p>
+            <p className="text-xs text-[#667085] mt-1">{m.dropzoneSub}</p>
           </div>
 
           {parseSummary && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-lg border border-slate-200">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085] bg-[#F5F7FB] px-4 py-3 rounded-xl border border-[#E7ECF2]">
               <span>{parseSummary}</span>
-              {parserMethod && <span className="font-medium text-[#002E6E]">{parserMethod}</span>}
+              {parserMethod && <span className="font-semibold text-[#071B35]">{parserMethod}</span>}
             </div>
           )}
         </div>
 
         {/* Manual Entry Fallback */}
-        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6">
+        <div className="lg:col-span-5 ks-card p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Plus className="w-4 h-4 text-[#0D9488]" />
-            <h3 className="font-display font-semibold text-base text-slate-900">
-              Manual Entry Fallback
+            <Plus className="w-4 h-4 text-[#14B8A6]" />
+            <h3 className="font-display font-bold text-base text-[#071B35]">
+              {m.manualEntryTitle}
             </h3>
           </div>
           <form onSubmit={handleManualAdd} className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">Date</label>
+                <label className="block text-[11px] font-medium text-[#667085] mb-1">
+                  {d.colDate}
+                </label>
                 <input
                   type="date"
                   value={manualDate}
                   onChange={(e) => setManualDate(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                  className="w-full px-3 py-2 text-xs border border-[#E7ECF2] rounded-xl"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">Flow</label>
+                <label className="block text-[11px] font-medium text-[#667085] mb-1">
+                  {language === "hi" ? "प्रकार" : language === "mr" ? "प्रकार" : "Flow"}
+                </label>
                 <select
                   value={manualType}
                   onChange={(e) => {
@@ -314,48 +359,50 @@ export const StatementUploadView: React.FC = () => {
                     setManualType(val);
                     setManualCategory(val === "credit" ? "gig_payout" : "fuel_charging");
                   }}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white"
+                  className="w-full px-3 py-2 text-xs border border-[#E7ECF2] rounded-xl bg-white"
                 >
-                  <option value="credit">Credit (Income)</option>
-                  <option value="debit">Debit (Expense)</option>
+                  <option value="credit">{d.filterCredit}</option>
+                  <option value="debit">{d.filterDebit}</option>
                 </select>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                  Amount (₹)
+                <label className="block text-[11px] font-medium text-[#667085] mb-1">
+                  {d.colAmount} (₹)
                 </label>
                 <input
                   type="number"
                   min={1}
                   value={manualAmount}
                   onChange={(e) => setManualAmount(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono border border-slate-200 rounded-lg"
+                  className="w-full px-3 py-2 text-xs font-mono border border-[#E7ECF2] rounded-xl"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                  Platform / Party
+                <label className="block text-[11px] font-medium text-[#667085] mb-1">
+                  {d.colPlatform}
                 </label>
                 <input
                   type="text"
                   value={manualPlatform}
                   onChange={(e) => setManualPlatform(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                  className="w-full px-3 py-2 text-xs border border-[#E7ECF2] rounded-xl"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">Category</label>
+              <label className="block text-[11px] font-medium text-[#667085] mb-1">
+                {d.colCategory}
+              </label>
               <select
                 value={manualCategory}
                 onChange={(e) => setManualCategory(e.target.value as TransactionCategory)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white"
+                className="w-full px-3 py-2 text-xs border border-[#E7ECF2] rounded-xl bg-white"
               >
-                {Object.entries(CATEGORY_LABELS).map(([k, label]) => (
+                {Object.entries(catMap).map(([k, label]) => (
                   <option key={k} value={k}>
                     {label}
                   </option>
@@ -364,22 +411,22 @@ export const StatementUploadView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                Description
+              <label className="block text-[11px] font-medium text-[#667085] mb-1">
+                {d.colDesc}
               </label>
               <input
                 type="text"
                 value={manualDesc}
                 onChange={(e) => setManualDesc(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                className="w-full px-3 py-2 text-xs border border-[#E7ECF2] rounded-xl"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-2.5 rounded-lg bg-[#002E6E] text-white text-xs font-semibold hover:bg-[#0B1F42] transition-colors"
+              className="w-full py-2.5 rounded-xl bg-[#071B35] text-white text-xs font-semibold hover:bg-[#102844] transition-colors cursor-pointer"
             >
-              Add Transaction to Ledger
+              {m.addTxnBtn}
             </button>
           </form>
         </div>
@@ -387,30 +434,34 @@ export const StatementUploadView: React.FC = () => {
 
       {/* Staged Verification & Manual Correction Table */}
       {stagedRows.length > 0 && (
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
+        <div className="ks-card p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div>
-              <h3 className="font-display font-semibold text-base text-slate-900">
-                Review & Correct Extracted Transactions ({stagedRows.length})
+              <h3 className="font-display font-bold text-base text-[#071B35]">
+                {m.reviewTitle} ({stagedRows.length})
               </h3>
-              <p className="text-xs text-slate-500">
-                Edit any cell below before confirming. Duplicate rows are unchecked automatically.
+              <p className="text-xs text-[#667085]">
+                {language === "hi"
+                  ? "पुष्टि करने से पहले किसी भी पंक्ति को संपादित करें। डुप्लीकेट पंक्तियाँ स्वतः अनचेक रहती हैं।"
+                  : language === "mr"
+                  ? "निश्चित करण्यापूर्वी कोणतीही नोंद संपादित करा. डुप्लिकेट नोंदी आपोआप वगळल्या जातात."
+                  : "Edit any cell below before confirming. Duplicate rows are unchecked automatically."}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setStagedRows([])}
-                className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600"
+                className="px-3.5 py-2 rounded-xl border border-[#E7ECF2] text-xs font-semibold text-[#667085] cursor-pointer"
               >
-                Discard
+                {m.cancelBtn}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmImport}
-                className="px-4 py-2 rounded-lg bg-[#0D9488] text-white text-xs font-semibold hover:bg-[#0F766E]"
+                className="px-4 py-2 rounded-xl bg-[#14B8A6] text-white text-xs font-semibold hover:bg-[#0D9488] cursor-pointer"
               >
-                Confirm & Update Dashboard ({stagedRows.filter((r) => r.include).length})
+                {m.confirmImportBtn} ({stagedRows.filter((r) => r.include).length})
               </button>
             </div>
           </div>
@@ -418,21 +469,27 @@ export const StatementUploadView: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-[11px] font-medium text-slate-500">
-                  <th className="py-2 pr-2">Import</th>
-                  <th className="py-2 pr-2">Date</th>
-                  <th className="py-2 pr-2">Type</th>
-                  <th className="py-2 pr-2">Amount (₹)</th>
-                  <th className="py-2 pr-2">Platform</th>
-                  <th className="py-2 pr-2">Category</th>
-                  <th className="py-2 pr-2">Description</th>
-                  <th className="py-2 pr-2">Confidence</th>
-                  <th className="py-2"></th>
+                <tr className="border-b border-[#E7ECF2] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+                  <th className="py-2.5 pr-2">
+                    {language === "hi" ? "जोड़ें" : language === "mr" ? "जोडा" : "Import"}
+                  </th>
+                  <th className="py-2.5 pr-2">{d.colDate}</th>
+                  <th className="py-2.5 pr-2">
+                    {language === "hi" ? "प्रकार" : language === "mr" ? "प्रकार" : "Type"}
+                  </th>
+                  <th className="py-2.5 pr-2">{d.colAmount} (₹)</th>
+                  <th className="py-2.5 pr-2">{d.colPlatform}</th>
+                  <th className="py-2.5 pr-2">{d.colCategory}</th>
+                  <th className="py-2.5 pr-2">{d.colDesc}</th>
+                  <th className="py-2.5 pr-2">
+                    {language === "hi" ? "विश्वसनीयता" : language === "mr" ? "अचूकता" : "Confidence"}
+                  </th>
+                  <th className="py-2.5"></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#E7ECF2]/70">
                 {stagedRows.map((row) => (
-                  <tr key={row.id} className={row.isDuplicate ? "bg-amber-50/50" : ""}>
+                  <tr key={row.id} className={row.isDuplicate ? "bg-amber-50/50" : "hover:bg-[#F5F7FB]/60"}>
                     <td className="py-2 pr-2">
                       <input
                         type="checkbox"
@@ -445,7 +502,7 @@ export const StatementUploadView: React.FC = () => {
                         type="date"
                         value={row.date}
                         onChange={(e) => updateStagedRow(row.id, { date: e.target.value })}
-                        className="px-2 py-1 border border-slate-200 rounded font-mono text-xs"
+                        className="px-2 py-1 border border-[#E7ECF2] rounded-lg font-mono text-xs"
                       />
                     </td>
                     <td className="py-2 pr-2">
@@ -454,10 +511,10 @@ export const StatementUploadView: React.FC = () => {
                         onChange={(e) =>
                           updateStagedRow(row.id, { type: e.target.value as "credit" | "debit" })
                         }
-                        className="px-2 py-1 border border-slate-200 rounded bg-white text-xs"
+                        className="px-2 py-1 border border-[#E7ECF2] rounded-lg bg-white text-xs"
                       >
-                        <option value="credit">Credit</option>
-                        <option value="debit">Debit</option>
+                        <option value="credit">{d.filterCredit}</option>
+                        <option value="debit">{d.filterDebit}</option>
                       </select>
                     </td>
                     <td className="py-2 pr-2">
@@ -467,7 +524,7 @@ export const StatementUploadView: React.FC = () => {
                         onChange={(e) =>
                           updateStagedRow(row.id, { amount: Number(e.target.value) })
                         }
-                        className="w-24 px-2 py-1 border border-slate-200 rounded font-mono text-xs"
+                        className="w-24 px-2 py-1 border border-[#E7ECF2] rounded-lg font-mono text-xs"
                       />
                     </td>
                     <td className="py-2 pr-2">
@@ -475,7 +532,7 @@ export const StatementUploadView: React.FC = () => {
                         type="text"
                         value={row.platform}
                         onChange={(e) => updateStagedRow(row.id, { platform: e.target.value })}
-                        className="w-28 px-2 py-1 border border-slate-200 rounded text-xs"
+                        className="w-28 px-2 py-1 border border-[#E7ECF2] rounded-lg text-xs"
                       />
                     </td>
                     <td className="py-2 pr-2">
@@ -486,9 +543,9 @@ export const StatementUploadView: React.FC = () => {
                             category: e.target.value as TransactionCategory,
                           })
                         }
-                        className="px-2 py-1 border border-slate-200 rounded bg-white text-xs"
+                        className="px-2 py-1 border border-[#E7ECF2] rounded-lg bg-white text-xs"
                       >
-                        {Object.entries(CATEGORY_LABELS).map(([k, label]) => (
+                        {Object.entries(catMap).map(([k, label]) => (
                           <option key={k} value={k}>
                             {label}
                           </option>
@@ -500,7 +557,7 @@ export const StatementUploadView: React.FC = () => {
                         type="text"
                         value={row.description}
                         onChange={(e) => updateStagedRow(row.id, { description: e.target.value })}
-                        className="w-44 px-2 py-1 border border-slate-200 rounded text-xs"
+                        className="w-44 px-2 py-1 border border-[#E7ECF2] rounded-lg text-xs"
                       />
                     </td>
                     <td className="py-2 pr-2 whitespace-nowrap font-mono tabular-nums">
@@ -509,18 +566,24 @@ export const StatementUploadView: React.FC = () => {
                           row.isDuplicate
                             ? "text-amber-700 font-semibold"
                             : row.confidence >= 85
-                            ? "text-emerald-700"
-                            : "text-slate-600"
+                            ? "text-[#16A34A]"
+                            : "text-[#667085]"
                         }
                       >
-                        {row.isDuplicate ? "Duplicate" : `${row.confidence}%`}
+                        {row.isDuplicate
+                          ? language === "hi"
+                            ? "डुप्लीकेट"
+                            : language === "mr"
+                            ? "डुप्लिकेट"
+                            : "Duplicate"
+                          : `${row.confidence}%`}
                       </span>
                     </td>
                     <td className="py-2">
                       <button
                         type="button"
                         onClick={() => removeStagedRow(row.id)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600"
+                        className="p-1.5 text-[#667085] hover:text-[#EF4444] cursor-pointer"
                         aria-label="Remove row"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
