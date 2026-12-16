@@ -103,15 +103,15 @@ export const SavingsView: React.FC = () => {
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-extrabold text-[#071B35] tracking-tight">
+          <h2 className="font-display text-2xl font-extrabold text-[#15263D] tracking-tight">
             {m.savingsTitle}
           </h2>
-          <p className="text-xs text-[#667085] mt-1">{m.savingsSub}</p>
+          <p className="text-xs text-[#607188] mt-1">{m.savingsSub}</p>
         </div>
         <button
           type="button"
           onClick={() => setShowNewForm((v) => !v)}
-          className="px-4 py-2.5 rounded-xl bg-[#071B35] text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-[#102844] self-start sm:self-auto cursor-pointer"
+          className="px-4 py-2.5 min-h-[40px] rounded-xl bg-[#15263D] text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-[#263E5E] self-start sm:self-auto whitespace-nowrap transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4 text-[#00BAF2]" />
           <span>{m.newGoalBtn}</span>
@@ -121,20 +121,20 @@ export const SavingsView: React.FC = () => {
       {/* Surplus Capacity Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="ks-card p-5">
-          <div className="text-xs font-medium text-[#667085]">{m.surplus30Label}</div>
-          <div className="mt-1.5 font-mono text-2xl font-bold text-[#071B35] tabular-nums">
+          <div className="text-xs font-medium text-[#607188]">{m.surplus30Label}</div>
+          <div className="mt-1.5 font-mono text-2xl font-bold text-[#15263D] tabular-nums">
             {formatINR(metrics30.netSurplus)}
           </div>
         </div>
         <div className="ks-card p-5">
-          <div className="text-xs font-medium text-[#667085]">{m.safeCapacityLabel}</div>
-          <div className="mt-1.5 font-mono text-2xl font-bold text-[#14B8A6] tabular-nums">
+          <div className="text-xs font-medium text-[#607188]">{m.safeCapacityLabel}</div>
+          <div className="mt-1.5 font-mono text-2xl font-bold text-[#0D9488] tabular-nums">
             {formatINR(safeMonthlyCapacity)}
           </div>
         </div>
-        <div className="ks-dark-panel rounded-2xl p-5">
-          <div className="text-xs font-medium text-[#00BAF2]">{m.recommendedShiftLabel}</div>
-          <div className="mt-1.5 font-mono text-2xl font-bold text-white tabular-nums">
+        <div className="ks-focal-panel p-5">
+          <div className="text-xs font-semibold text-[#2563EB]">{m.recommendedShiftLabel}</div>
+          <div className="mt-1.5 font-mono text-2xl font-bold text-[#15263D] tabular-nums">
             {formatINR(safeDailyBudget)} {UI_COPY[language].landing.perShift}
           </div>
         </div>
@@ -153,7 +153,7 @@ export const SavingsView: React.FC = () => {
           className="ks-card p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
         >
           <div>
-            <label className="block text-xs font-medium text-[#101828] mb-1">
+            <label className="block text-xs font-medium text-[#15263D] mb-1">
               {language === "hi" ? "लक्ष्य का नाम" : language === "mr" ? "उद्दिष्टाचे नाव" : "Goal Name"}
             </label>
             <input
@@ -168,17 +168,17 @@ export const SavingsView: React.FC = () => {
                   ? "उदा. पावसाळी बफर किंवा टायर बदलणे"
                   : "e.g., Monsoon Buffer or Tyre Replacement"
               }
-              className="w-full px-3 py-2 text-xs border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+              className="w-full px-3 py-2 min-h-[40px] text-xs text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#101828] mb-1">
+            <label className="block text-xs font-medium text-[#15263D] mb-1">
               {UI_COPY[language].dashboard.colCategory}
             </label>
             <select
               value={goalCategory}
               onChange={(e) => setGoalCategory(e.target.value as SavingsGoal["category"])}
-              className="w-full px-3 py-2 text-xs border border-[#E7ECF2] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+              className="w-full px-3 py-2 min-h-[40px] text-xs text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
             >
               <option value="emergency">{goalCatLabel("emergency")}</option>
               <option value="vehicle">{goalCatLabel("vehicle")}</option>
@@ -188,7 +188,7 @@ export const SavingsView: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#101828] mb-1">
+            <label className="block text-xs font-medium text-[#15263D] mb-1">
               {language === "hi" ? "लक्ष्य राशि (₹)" : language === "mr" ? "उद्दिष्ट रक्कम (₹)" : "Target Amount (₹)"}
             </label>
             <input
@@ -196,11 +196,11 @@ export const SavingsView: React.FC = () => {
               min={1000}
               value={targetAmount}
               onChange={(e) => setTargetAmount(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+              className="w-full px-3 py-2 min-h-[40px] text-xs font-mono text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#101828] mb-1">
+            <label className="block text-xs font-medium text-[#15263D] mb-1">
               {language === "hi" ? "प्रारंभिक राशि (₹)" : language === "mr" ? "सुरुवातीची रक्कम (₹)" : "Starting Amount (₹)"}
             </label>
             <input
@@ -208,28 +208,28 @@ export const SavingsView: React.FC = () => {
               min={0}
               value={initialAmount}
               onChange={(e) => setInitialAmount(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+              className="w-full px-3 py-2 min-h-[40px] text-xs font-mono text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#101828] mb-1">
+            <label className="block text-xs font-medium text-[#15263D] mb-1">
               {language === "hi" ? "लक्ष्य तारीख" : language === "mr" ? "अंतिम तारीख" : "Target Date"}
             </label>
             <input
               type="date"
               value={targetDate}
               onChange={(e) => setTargetDate(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+              className="w-full px-3 py-2 min-h-[40px] text-xs text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#101828] mb-1">
+            <label className="block text-xs font-medium text-[#15263D] mb-1">
               {language === "hi" ? "बचत की आवृत्ति" : language === "mr" ? "बचतीचा कालावधी" : "Contribution Cadence"}
             </label>
             <select
               value={cadence}
               onChange={(e) => setCadence(e.target.value as "daily" | "weekly")}
-              className="w-full px-3 py-2 text-xs border border-[#E7ECF2] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+              className="w-full px-3 py-2 min-h-[40px] text-xs text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
             >
               <option value="daily">
                 {language === "hi" ? "दैनिक (हर शिफ्ट)" : language === "mr" ? "दैनिक (प्रत्येक शिफ्ट)" : "Daily (Per Shift)"}
@@ -244,13 +244,13 @@ export const SavingsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowNewForm(false)}
-              className="px-4 py-2 rounded-xl border border-[#E7ECF2] text-xs font-semibold text-[#667085] hover:text-[#101828] cursor-pointer"
+              className="px-4 py-2 min-h-[40px] rounded-xl border border-[#DFE7F1] text-xs font-semibold text-[#607188] hover:text-[#15263D] cursor-pointer"
             >
               {m.cancelBtn}
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-[#14B8A6] hover:bg-[#0D9488] text-white text-xs font-semibold cursor-pointer transition-colors"
+              className="px-4 py-2 min-h-[40px] rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer transition-colors"
             >
               {m.saveGoalBtn}
             </button>
@@ -261,15 +261,15 @@ export const SavingsView: React.FC = () => {
       {/* Goals Grid */}
       {goals.length === 0 ? (
         <div className="ks-card p-10 text-center">
-          <PiggyBank className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-          <div className="text-sm font-semibold text-[#101828]">
+          <PiggyBank className="w-10 h-10 text-[#8A99AD] mx-auto mb-2" />
+          <div className="text-sm font-semibold text-[#15263D]">
             {language === "hi"
               ? "अभी कोई बचत लक्ष्य नहीं है"
               : language === "mr"
               ? "अद्याप कोणतेही बचत उद्दिष्ट नाही"
               : "No savings goals yet"}
           </div>
-          <p className="text-xs text-[#667085] mt-1">
+          <p className="text-xs text-[#607188] mt-1">
             {language === "hi"
               ? "अपनी शिफ्ट की कमाई के अनुसार स्मार्ट लक्ष्य बनाएं।"
               : language === "mr"
@@ -305,18 +305,18 @@ export const SavingsView: React.FC = () => {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="text-xs text-[#667085]">
+                      <div className="text-xs text-[#607188]">
                         {goalCatLabel(goal.category)} ·{" "}
                         {goal.cadence === "daily" ? m.daily : m.weekly} · {goal.targetDate}
                       </div>
-                      <h3 className="font-display font-bold text-base text-[#071B35] mt-0.5">
+                      <h3 className="font-display font-bold text-base text-[#15263D] mt-0.5">
                         {goal.name}
                       </h3>
                     </div>
                     <button
                       type="button"
                       onClick={() => deleteSavingsGoal(goal.id)}
-                      className="p-1.5 text-[#667085] hover:text-[#EF4444] cursor-pointer"
+                      className="p-2 text-[#607188] hover:text-[#DC2626] cursor-pointer"
                       aria-label="Delete goal"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -324,29 +324,29 @@ export const SavingsView: React.FC = () => {
                   </div>
 
                   <div className="mt-4 flex items-baseline justify-between">
-                    <span className="font-mono text-2xl font-bold text-[#071B35] tabular-nums">
+                    <span className="font-mono text-2xl font-bold text-[#15263D] tabular-nums">
                       {formatINR(goal.currentAmount)}
                     </span>
-                    <span className="text-xs font-mono text-[#667085] tabular-nums">
+                    <span className="text-xs font-mono text-[#607188] tabular-nums">
                       / {formatINR(goal.targetAmount)} ({proj.progressPct}%)
                     </span>
                   </div>
 
-                  <div className="mt-2 w-full h-2.5 bg-[#F5F7FB] rounded-full overflow-hidden">
+                  <div className="mt-2 w-full h-2.5 bg-[#EEF3F8] rounded-full overflow-hidden">
                     <div
                       className="h-full bg-[#14B8A6] rounded-full transition-all duration-300"
                       style={{ width: `${proj.progressPct}%` }}
                     />
                   </div>
 
-                  <div className="mt-3 text-xs text-[#667085] space-y-1">
+                  <div className="mt-3 text-xs text-[#607188] space-y-1">
                     <div>
                       {language === "hi"
                         ? "ज़रूरी बचत गति:"
                         : language === "mr"
                         ? "आवश्यक बचत वेग:"
                         : "Required pace:"}{" "}
-                      <span className="font-mono font-semibold text-[#071B35] tabular-nums">
+                      <span className="font-mono font-semibold text-[#15263D] tabular-nums">
                         {formatINR(suggestedAmt)}/{unitLabel}
                       </span>{" "}
                       ({proj.daysLeft}{" "}
@@ -357,7 +357,7 @@ export const SavingsView: React.FC = () => {
                         : "days left"}
                       )
                     </div>
-                    <div className={proj.achievableOnTime ? "text-[#16A34A]" : "text-amber-700"}>
+                    <div className={proj.achievableOnTime ? "text-[#16A34A]" : "text-[#D97706]"}>
                       {proj.achievableOnTime
                         ? language === "hi"
                           ? "यह आपकी मौजूदा शुद्ध बचत क्षमता में आसानी से पूरा हो जाएगा।"
@@ -386,7 +386,7 @@ export const SavingsView: React.FC = () => {
                 </div>
 
                 {/* Contribute Controls */}
-                <div className="pt-3 border-t border-[#E7ECF2] flex items-center gap-2">
+                <div className="pt-3 border-t border-[#DFE7F1] flex items-center gap-2">
                   <input
                     type="number"
                     min={10}
@@ -394,13 +394,13 @@ export const SavingsView: React.FC = () => {
                     onChange={(e) =>
                       setCustomContrib((prev) => ({ ...prev, [goal.id]: e.target.value }))
                     }
-                    className="w-28 px-3 py-2 text-xs font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                    className="w-28 px-3 py-2 min-h-[40px] text-xs font-mono text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
                   />
                   <button
                     type="button"
                     onClick={() => handleQuickContribute(goal, Number(customVal) || suggestedAmt)}
                     disabled={proj.remaining <= 0}
-                    className="flex-1 py-2 px-3 rounded-xl bg-[#071B35] text-white text-xs font-semibold hover:bg-[#102844] disabled:opacity-50 cursor-pointer transition-colors"
+                    className="flex-1 py-2 px-3 min-h-[40px] rounded-xl bg-[#15263D] text-white text-xs font-semibold hover:bg-[#263E5E] disabled:opacity-50 cursor-pointer transition-colors"
                   >
                     {proj.remaining <= 0 ? m.goalDoneBtn : m.depositBtn}
                   </button>

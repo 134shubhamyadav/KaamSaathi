@@ -270,10 +270,10 @@ export const InsuranceView: React.FC = () => {
       className="space-y-6"
     >
       <div>
-        <h2 className="font-display text-2xl font-extrabold text-[#071B35] tracking-tight">
+        <h2 className="font-display text-2xl font-extrabold text-[#15263D] tracking-tight">
           {m.insuranceTitle}
         </h2>
-        <p className="text-xs text-[#667085] mt-1">{m.insuranceSub}</p>
+        <p className="text-xs text-[#607188] mt-1">{m.insuranceSub}</p>
       </div>
 
       {/* Product Selector Cards */}
@@ -286,22 +286,24 @@ export const InsuranceView: React.FC = () => {
               type="button"
               onClick={() => resetClaimWalkthrough(item.id)}
               className={`text-left ks-card p-5 transition-all flex flex-col justify-between cursor-pointer ${
-                active ? "border-[#00BAF2] ring-2 ring-[#00BAF2]/25" : "hover:border-[#CBD5E1]"
+                active
+                  ? "border-[#2563EB] ring-2 ring-[#2563EB]/20 bg-[#F8FAFD]"
+                  : "hover:border-[#CBD5E1]"
               }`}
             >
               <div>
-                <div className="text-xs font-semibold text-[#14B8A6]">{item.category}</div>
-                <h3 className="font-display font-bold text-sm text-[#071B35] mt-1">{item.name}</h3>
-                <p className="text-xs text-[#667085] mt-2 leading-relaxed">
+                <div className="text-xs font-semibold text-[#0D9488]">{item.category}</div>
+                <h3 className="font-display font-bold text-sm text-[#15263D] mt-1">{item.name}</h3>
+                <p className="text-xs text-[#607188] mt-2 leading-relaxed">
                   {item.sumInsuredLabel}
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-[#E7ECF2] flex items-baseline justify-between">
-                <span className="font-mono text-lg font-bold text-[#071B35] tabular-nums">
+              <div className="mt-4 pt-3 border-t border-[#DFE7F1] flex items-baseline justify-between">
+                <span className="font-mono text-lg font-bold text-[#15263D] tabular-nums">
                   ~{formatINR(item.illustrativeMonthlyPremium)}/
                   {language === "hi" ? "माह" : language === "mr" ? "म" : "mo"}
                 </span>
-                <span className="text-[11px] text-[#667085]">{m.illustrativeTag}</span>
+                <span className="text-[11px] text-[#607188]">{m.illustrativeTag}</span>
               </div>
             </button>
           );
@@ -312,19 +314,19 @@ export const InsuranceView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-6 ks-card p-6 space-y-5">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#14B8A6]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#0D9488]">
               <ShieldCheck className="w-4 h-4" />
               <span>
                 {product.category} · {m.illustrativeTag}
               </span>
             </div>
-            <h3 className="font-display font-bold text-lg text-[#071B35] mt-1">{product.name}</h3>
-            <p className="text-xs text-[#667085] mt-1">{product.sumInsuredLabel}</p>
+            <h3 className="font-display font-bold text-lg text-[#15263D] mt-1">{product.name}</h3>
+            <p className="text-xs text-[#607188] mt-1">{product.sumInsuredLabel}</p>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-[#071B35] mb-2">{m.benefitsTitle}</h4>
-            <ul className="space-y-1.5 text-xs text-[#101828]">
+            <h4 className="text-xs font-semibold text-[#15263D] mb-2">{m.benefitsTitle}</h4>
+            <ul className="space-y-1.5 text-xs text-[#15263D]">
               {product.highlights.map((h, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <Check className="w-3.5 h-3.5 text-[#16A34A] shrink-0 mt-0.5" />
@@ -334,14 +336,14 @@ export const InsuranceView: React.FC = () => {
             </ul>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#F5F7FB] border border-[#E7ECF2] text-xs">
-            <span className="font-semibold text-[#071B35]">{m.waitingLabel} </span>
-            <span className="text-[#667085]">{product.waitingPeriod}</span>
+          <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#DFE7F1] text-xs">
+            <span className="font-semibold text-[#15263D]">{m.waitingLabel} </span>
+            <span className="text-[#607188]">{product.waitingPeriod}</span>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-[#EF4444] mb-2">{m.exclusionsTitle}</h4>
-            <ul className="space-y-1.5 text-xs text-[#667085] list-disc pl-4">
+            <h4 className="text-xs font-semibold text-[#DC2626] mb-2">{m.exclusionsTitle}</h4>
+            <ul className="space-y-1.5 text-xs text-[#607188] list-disc pl-4">
               {product.exclusions.map((ex, i) => (
                 <li key={i}>{ex}</li>
               ))}
@@ -353,16 +355,16 @@ export const InsuranceView: React.FC = () => {
         <div className="lg:col-span-6 ks-card p-6 space-y-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#00BAF2]" />
-              <h3 className="font-display font-bold text-base text-[#071B35]">
+              <FileText className="w-4 h-4 text-[#2563EB]" />
+              <h3 className="font-display font-bold text-base text-[#15263D]">
                 {m.walkthroughTitle}
               </h3>
             </div>
-            <span className="text-[11px] font-semibold text-[#F59E0B]">{m.illustrativeTag}</span>
+            <span className="text-[11px] font-semibold text-[#D97706]">{m.illustrativeTag}</span>
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-[#071B35] mb-2">
+            <div className="text-xs font-semibold text-[#15263D] mb-2">
               {language === "hi"
                 ? "1. आवश्यक क्लेम दस्तावेज़ जांचें"
                 : language === "mr"
@@ -375,10 +377,10 @@ export const InsuranceView: React.FC = () => {
                 return (
                   <label
                     key={idx}
-                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
+                    className={`flex items-center gap-2.5 p-2.5 min-h-[40px] rounded-xl border text-xs cursor-pointer transition-colors ${
                       checked
                         ? "bg-emerald-50/70 border-emerald-200 text-emerald-950"
-                        : "bg-white border-[#E7ECF2] text-[#101828]"
+                        : "bg-white border-[#DFE7F1] text-[#15263D]"
                     }`}
                   >
                     <input type="checkbox" checked={checked} onChange={() => toggleDoc(idx)} />
@@ -389,8 +391,8 @@ export const InsuranceView: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#E7ECF2] space-y-3">
-            <div className="text-xs font-semibold text-[#071B35]">
+          <div className="pt-2 border-t border-[#DFE7F1] space-y-3">
+            <div className="text-xs font-semibold text-[#15263D]">
               {language === "hi"
                 ? "2. सिम्युलेटेड क्लेम चरण देखें"
                 : language === "mr"
@@ -432,8 +434,8 @@ export const InsuranceView: React.FC = () => {
                   key={st.s}
                   className={`p-2 rounded-xl border font-semibold ${
                     claimStep >= st.s
-                      ? "bg-[#071B35] text-white border-[#071B35]"
-                      : "bg-[#F5F7FB] text-[#667085] border-[#E7ECF2]"
+                      ? "bg-[#15263D] text-white border-[#15263D]"
+                      : "bg-[#F8FAFD] text-[#607188] border-[#DFE7F1]"
                   }`}
                 >
                   {st.label}
@@ -468,7 +470,7 @@ export const InsuranceView: React.FC = () => {
                 type="button"
                 disabled={!allDocsChecked || claimStep >= 3}
                 onClick={() => setClaimStep((prev) => Math.min(3, prev + 1) as 0 | 1 | 2 | 3)}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-[#071B35] text-white text-xs font-semibold hover:bg-[#102844] disabled:opacity-50 cursor-pointer"
+                className="flex-1 py-2.5 px-4 min-h-[40px] rounded-xl bg-[#15263D] text-white text-xs font-semibold hover:bg-[#263E5E] disabled:opacity-50 cursor-pointer transition-colors"
               >
                 {!allDocsChecked
                   ? language === "hi"
@@ -498,7 +500,7 @@ export const InsuranceView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setClaimStep(0)}
-                  className="px-3 py-2.5 rounded-xl border border-[#E7ECF2] text-xs font-semibold text-[#667085] cursor-pointer"
+                  className="px-3 py-2.5 min-h-[40px] rounded-xl border border-[#DFE7F1] text-xs font-semibold text-[#607188] hover:text-[#15263D] cursor-pointer"
                 >
                   {UI_COPY[language].shell.reset}
                 </button>
@@ -509,7 +511,7 @@ export const InsuranceView: React.FC = () => {
       </div>
 
       {/* IRDAI Transparency Notice */}
-      <div className="bg-white border border-[#E7ECF2] rounded-2xl p-4 flex items-start gap-2.5 text-xs text-[#667085]">
+      <div className="bg-[#F8FAFD] border border-[#DFE7F1] rounded-2xl p-4 flex items-start gap-2.5 text-xs text-[#607188]">
         <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
         <span>
           {language === "hi"

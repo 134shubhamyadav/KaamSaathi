@@ -12,7 +12,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { useWorkspace, type AiProviderSelection } from "../context/WorkspaceContext";
+import { useWorkspace } from "../context/WorkspaceContext";
 import {
   computeDashboardMetrics,
   computeKaamScore,
@@ -53,7 +53,7 @@ function renderInlineBold(line: string): React.ReactNode[] {
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-[#071B35]">
+        <strong key={idx} className="font-semibold text-[#15263D]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -76,14 +76,14 @@ function renderFormattedAssistantText(text: string): React.ReactNode {
         if (bulletMatch) {
           return (
             <div key={idx} className="flex items-start gap-2 pl-0.5">
-              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#00BAF2] shrink-0" />
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0" />
               <span className="flex-1">{renderInlineBold(bulletMatch[1])}</span>
             </div>
           );
         }
         if (/^#{1,4}\s+/.test(trimmed)) {
           return (
-            <div key={idx} className="font-display font-bold text-[#071B35] pt-1">
+            <div key={idx} className="font-display font-bold text-[#15263D] pt-1">
               {renderInlineBold(cleanedHeading)}
             </div>
           );
@@ -105,11 +105,9 @@ export const AssistantView: React.FC = () => {
     setChatMessagesForActive,
     clearChatForActive,
     aiProvider,
-    setAiProvider,
     aiModel,
     setAiModel,
     enableFallback,
-    setEnableFallback,
     availableProviders,
   } = useWorkspace();
 
@@ -375,8 +373,8 @@ export const AssistantView: React.FC = () => {
         const decoder = new TextDecoder();
         let buffer = "";
         let accumulated = "";
-        let metaProvider = "gemini";
-        let metaModel = "gemini-4-hydrogen";
+        let metaProvider = "groq";
+        let metaModel = "llama-3.3-70b-versatile";
 
         while (true) {
           const { done, value } = await reader.read();
@@ -455,7 +453,7 @@ export const AssistantView: React.FC = () => {
     }
   };
 
-  const selectedProviderMeta = availableProviders.find((p) => p.id === aiProvider);
+  const selectedProviderMeta = availableProviders.find((p) => p.id === "groq") ?? availableProviders[0];
   const maxProjectedBal = Math.max(
     1,
     ...forecast.days.map((d) => Math.max(0, d.projectedBalance))
@@ -478,14 +476,14 @@ export const AssistantView: React.FC = () => {
       className="flex flex-col h-[calc(100vh-11rem)] lg:h-[calc(100vh-9.5rem)] ks-card-elevated bg-white overflow-hidden"
     >
       {/* Top Assistant Toolbar */}
-      <div className="px-5 py-3.5 border-b border-[#E7ECF2] flex flex-wrap items-center justify-between gap-3 bg-[#F9FAFC]">
+      <div className="px-5 py-3.5 border-b border-[#DFE7F1] flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFD]">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#071B35] text-white flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#15263D] text-white flex items-center justify-center shrink-0">
             <Bot className="w-4 h-4 text-[#00BAF2]" />
           </div>
           <div className="min-w-0">
-            <h2 className="font-display font-bold text-sm text-[#071B35] truncate">{a.title}</h2>
-            <p className="text-[11px] text-[#667085] truncate">{a.subtitle}</p>
+            <h2 className="font-display font-bold text-sm text-[#15263D] truncate">{a.title}</h2>
+            <p className="text-[11px] text-[#607188] truncate">{a.subtitle}</p>
           </div>
         </div>
 
@@ -508,8 +506,8 @@ export const AssistantView: React.FC = () => {
             aria-pressed={autoSpeak}
             className={`min-h-[36px] px-2.5 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
               autoSpeak
-                ? "bg-[#00BAF2]/15 border-[#00BAF2] text-[#071B35]"
-                : "bg-white border-[#E7ECF2] text-[#667085]"
+                ? "bg-[#2563EB]/10 border-[#2563EB] text-[#15263D]"
+                : "bg-white border-[#DFE7F1] text-[#607188]"
             }`}
             title={a.autoVoice}
           >
@@ -526,7 +524,7 @@ export const AssistantView: React.FC = () => {
             onClick={() => setShowSettings((v) => !v)}
             aria-label={a.providerBtn}
             aria-expanded={showSettings}
-            className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-[#E7ECF2] bg-white text-xs font-medium text-[#071B35] flex items-center gap-1.5 hover:bg-[#F5F7FB] cursor-pointer"
+            className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-[#DFE7F1] bg-white text-xs font-medium text-[#15263D] flex items-center gap-1.5 hover:bg-[#F8FAFD] cursor-pointer"
           >
             <Settings2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{a.providerBtn}</span>
@@ -537,7 +535,7 @@ export const AssistantView: React.FC = () => {
               type="button"
               onClick={clearChatForActive}
               aria-label={a.clear}
-              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl border border-[#E7ECF2] bg-white text-[#667085] hover:text-[#EF4444] cursor-pointer"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl border border-[#DFE7F1] bg-white text-[#607188] hover:text-[#DC2626] cursor-pointer"
               title={a.clear}
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -547,43 +545,43 @@ export const AssistantView: React.FC = () => {
       </div>
 
       {/* Live Worker Context Strip */}
-      <div className="px-5 py-2 border-b border-[#E7ECF2] bg-white flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 text-[11px]">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#667085]">
+      <div className="px-5 py-2 border-b border-[#DFE7F1] bg-white flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 text-[11px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#607188]">
           <span>
             {language === "hi" ? "आज सुरक्षित खर्च" : language === "mr" ? "आज सुरक्षित खर्च" : "Safe-to-Spend"}:{" "}
-            <strong className="font-mono text-[#071B35] tabular-nums">
+            <strong className="font-mono text-[#15263D] tabular-nums">
               {formatINR(metrics30.safeToSpendToday)}
             </strong>
           </span>
-          <span className="text-[#CBD5E1]">·</span>
+          <span className="text-[#DFE7F1]">·</span>
           <span>
             {copy.nav.kaamscore}:{" "}
-            <strong className="font-mono text-[#14B8A6] tabular-nums">
+            <strong className="font-mono text-[#0D9488] tabular-nums">
               {kaamScore.totalScore}/1000
             </strong>
           </span>
-          <span className="text-[#CBD5E1]">·</span>
+          <span className="text-[#DFE7F1]">·</span>
           <span>
             {language === "hi" ? "7-दिन अंत" : language === "mr" ? "7-दिवस अखेर" : "Day-7 Outlook"}:{" "}
             <strong className="font-mono text-[#2563EB] tabular-nums">
               {formatINR(forecast.projectedEndBalance)}
             </strong>
           </span>
-          <span className="text-[#CBD5E1] hidden sm:inline">·</span>
+          <span className="text-[#DFE7F1] hidden sm:inline">·</span>
           <span className="hidden sm:inline">
             {language === "hi" ? "आपातकालीन बफ़र" : language === "mr" ? "आपत्कालीन बफर" : "Runway"}:{" "}
-            <strong className="font-mono text-[#071B35] tabular-nums">
+            <strong className="font-mono text-[#15263D] tabular-nums">
               {metrics30.emergencyRunwayDays}{" "}
               {language === "hi" ? "दिन" : language === "mr" ? "दिवस" : "d"}
             </strong>
           </span>
         </div>
-        <span className="text-[#667085] font-medium hidden md:inline">
+        <span className="text-[#607188] font-medium hidden md:inline">
           {activeProfile.name} · {activeProfile.city}
         </span>
       </div>
 
-      {/* Configurable AI Provider Drawer */}
+      {/* Groq AI Settings Drawer */}
       <AnimatePresence initial={false}>
         {showSettings && (
           <motion.div
@@ -591,51 +589,34 @@ export const AssistantView: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-            className="px-5 py-3 bg-[#F5F7FB] border-b border-[#E7ECF2] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"
+            className="px-5 py-3 bg-[#F8FAFD] border-b border-[#DFE7F1] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
           >
             <div>
-              <label className="block font-medium text-[#667085] mb-1">AI Provider</label>
+              <label className="block font-medium text-[#607188] mb-1">AI Provider</label>
+              <div className="w-full px-3 py-1.5 rounded-xl border border-[#DFE7F1] bg-white text-[#15263D] font-medium flex items-center justify-between">
+                <span>Groq API</span>
+                <span
+                  className={`text-[11px] font-semibold ${
+                    selectedProviderMeta?.available ? "text-[#16A34A]" : "text-[#D97706]"
+                  }`}
+                >
+                  {selectedProviderMeta?.available ? "Configured" : "GROQ_API_KEY not set"}
+                </span>
+              </div>
+            </div>
+            <div>
+              <label className="block font-medium text-[#607188] mb-1">Groq Model</label>
               <select
-                value={aiProvider}
-                onChange={(e) => setAiProvider(e.target.value as AiProviderSelection)}
-                className="w-full px-2.5 py-1.5 rounded-xl border border-[#E7ECF2] bg-white"
+                value={aiModel || selectedProviderMeta?.defaultModel || "llama-3.3-70b-versatile"}
+                onChange={(e) => setAiModel(e.target.value)}
+                className="w-full px-2.5 py-1.5 rounded-xl border border-[#DFE7F1] bg-white text-[#15263D]"
               >
-                <option value="auto">Auto (Best Available)</option>
-                {availableProviders.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label} {p.available ? "(Configured)" : "(Key not set)"}
+                {(selectedProviderMeta?.models ?? ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]).map((m) => (
+                  <option key={m} value={m}>
+                    {m}
                   </option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label className="block font-medium text-[#667085] mb-1">Model</label>
-              <select
-                value={aiModel || selectedProviderMeta?.defaultModel || ""}
-                onChange={(e) => setAiModel(e.target.value)}
-                disabled={aiProvider === "auto"}
-                className="w-full px-2.5 py-1.5 rounded-xl border border-[#E7ECF2] bg-white disabled:opacity-60"
-              >
-                {aiProvider === "auto" ? (
-                  <option value="">Auto-selected per provider</option>
-                ) : (
-                  selectedProviderMeta?.models.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))
-                )}
-              </select>
-            </div>
-            <div className="flex items-end pb-1">
-              <label className="flex items-center gap-2 cursor-pointer text-[#101828]">
-                <input
-                  type="checkbox"
-                  checked={enableFallback}
-                  onChange={(e) => setEnableFallback(e.target.checked)}
-                />
-                <span>Auto-fallback</span>
-              </label>
             </div>
           </motion.div>
         )}
@@ -645,14 +626,14 @@ export const AssistantView: React.FC = () => {
       <div className="flex-1 overflow-y-auto p-5 space-y-4">
         {chatMessages.length === 0 && (
           <div className="max-w-2xl mx-auto py-6 text-center space-y-5">
-            <div className="w-12 h-12 rounded-2xl bg-[#071B35] text-[#00BAF2] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-[#EEF3F8] border border-[#DFE7F1] text-[#2563EB] flex items-center justify-center mx-auto">
               <Bot className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-display font-bold text-lg text-[#071B35]">
+              <h3 className="font-display font-bold text-lg text-[#15263D]">
                 {a.emptyGreetingPrefix} {activeProfile.name.split(" ")[0]}
               </h3>
-              <p className="text-xs text-[#667085] mt-1 max-w-md mx-auto leading-relaxed">
+              <p className="text-xs text-[#607188] mt-1 max-w-md mx-auto leading-relaxed">
                 {language === "hi"
                   ? `आपके ₹${activeProfile.currentBalance.toLocaleString("en-IN")} बैलेंस, कामस्कोर (${kaamScore.totalScore}/1000) और 7-दिन के अनुमान पर आधारित सटीक उत्तर।`
                   : language === "mr"
@@ -666,10 +647,10 @@ export const AssistantView: React.FC = () => {
                   key={idx}
                   type="button"
                   onClick={() => sendMessage(prompt)}
-                  className="group p-3.5 rounded-xl border border-[#E7ECF2] hover:border-[#00BAF2] hover:bg-[#F5F7FB] text-xs text-[#101828] transition-colors text-left cursor-pointer flex items-start justify-between gap-2"
+                  className="group p-3.5 rounded-xl border border-[#DFE7F1] hover:border-[#2563EB] hover:bg-[#F8FAFD] text-xs text-[#15263D] transition-colors text-left cursor-pointer flex items-start justify-between gap-2"
                 >
                   <span className="leading-relaxed">{prompt}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#667085] group-hover:text-[#071B35] shrink-0 mt-0.5" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#607188] group-hover:text-[#15263D] shrink-0 mt-0.5" />
                 </button>
               ))}
             </div>
@@ -687,8 +668,8 @@ export const AssistantView: React.FC = () => {
             <div
               className={`max-w-[90%] sm:max-w-[78%] rounded-2xl px-4 py-3.5 text-sm leading-relaxed ${
                 msg.role === "user"
-                  ? "bg-[#071B35] text-white"
-                  : "bg-[#F5F7FB] text-[#101828] border border-[#E7ECF2]"
+                  ? "bg-[#15263D] text-white"
+                  : "bg-[#F8FAFD] text-[#15263D] border border-[#DFE7F1]"
               }`}
             >
               {msg.role === "user" ? (
@@ -696,7 +677,7 @@ export const AssistantView: React.FC = () => {
               ) : msg.content ? (
                 renderFormattedAssistantText(msg.content)
               ) : (
-                <span className="text-[#667085] text-xs">
+                <span className="text-[#607188] text-xs">
                   {streaming
                     ? language === "hi"
                       ? "सोच रहा हूँ..."
@@ -709,8 +690,8 @@ export const AssistantView: React.FC = () => {
 
               {/* Contextual Grounded Snapshot Bar inside substantive assistant replies */}
               {shouldShowSnapshot(msg) && (
-                <div className="mt-3 p-3 rounded-xl bg-white border border-[#E7ECF2] space-y-2.5">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#071B35]">
+                <div className="mt-3 p-3 rounded-xl bg-white border border-[#DFE7F1] space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#15263D]">
                     <span>
                       {language === "hi"
                         ? "लाइव वित्तीय संदर्भ"
@@ -718,25 +699,25 @@ export const AssistantView: React.FC = () => {
                         ? "लाइव्ह आर्थिक संदर्भ"
                         : "Grounded Live Snapshot"}
                     </span>
-                    <span className="font-mono text-[#14B8A6] tabular-nums">
+                    <span className="font-mono text-[#0D9488] tabular-nums">
                       {copy.nav.kaamscore}: {kaamScore.totalScore}
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-[11px]">
                     <div>
-                      <div className="text-[#667085]">
+                      <div className="text-[#607188]">
                         {language === "hi"
                           ? "आज सुरक्षित"
                           : language === "mr"
                           ? "आज सुरक्षित"
                           : "Safe / day"}
                       </div>
-                      <div className="font-mono font-bold text-[#071B35] tabular-nums">
+                      <div className="font-mono font-bold text-[#15263D] tabular-nums">
                         {formatINR(metrics30.safeToSpendToday)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#667085]">
+                      <div className="text-[#607188]">
                         {language === "hi" ? "मासिक बचत" : language === "mr" ? "मासिक शिल्लक" : "30d Surplus"}
                       </div>
                       <div className="font-mono font-bold text-[#16A34A] tabular-nums">
@@ -744,7 +725,7 @@ export const AssistantView: React.FC = () => {
                       </div>
                     </div>
                     <div>
-                      <div className="text-[#667085]">
+                      <div className="text-[#607188]">
                         {language === "hi" ? "7-दिन अनुमान" : language === "mr" ? "7-दिवस अंदाज" : "Day-7 Bal"}
                       </div>
                       <div className="font-mono font-bold text-[#2563EB] tabular-nums">
@@ -767,7 +748,7 @@ export const AssistantView: React.FC = () => {
                         >
                           <div
                             className={`w-full rounded-t ${
-                              d.shortfallRisk ? "bg-[#F59E0B]" : "bg-[#14B8A6]/80"
+                              d.shortfallRisk ? "bg-[#D97706]" : "bg-[#14B8A6]/80"
                             }`}
                             style={{ height: `${pct}%` }}
                           />
@@ -779,7 +760,7 @@ export const AssistantView: React.FC = () => {
               )}
 
               {msg.role === "assistant" && msg.content && (
-                <div className="mt-2.5 pt-2 border-t border-[#E7ECF2] flex items-center justify-between gap-3 text-[11px] text-[#667085]">
+                <div className="mt-2.5 pt-2 border-t border-[#DFE7F1] flex items-center justify-between gap-3 text-[11px] text-[#607188]">
                   <span>
                     {msg.providerUsed ? `${msg.providerUsed} · ${msg.modelUsed}` : "KaamSaathi AI"}
                   </span>
@@ -801,7 +782,7 @@ export const AssistantView: React.FC = () => {
 
         {errorMsg && (
           <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
+            <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
             <div>
               <div className="font-semibold">AI</div>
               <div className="mt-0.5">{errorMsg}</div>
@@ -820,7 +801,7 @@ export const AssistantView: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-            className="px-4 py-2.5 bg-[#071B35] text-white text-xs flex items-center justify-between gap-4"
+            className="px-4 py-2.5 bg-[#EEF3F8] border-t border-[#DFE7F1] text-[#15263D] text-xs flex items-center justify-between gap-4"
           >
             <div className="flex items-center gap-3 min-w-0">
               {(isListening || speakingMsgId !== null) && (
@@ -830,7 +811,7 @@ export const AssistantView: React.FC = () => {
                   barCount={14}
                 />
               )}
-              <span className="truncate">
+              <span className="truncate font-medium">
                 {isListening
                   ? voiceTranscript ||
                     (language === "hi"
@@ -851,7 +832,7 @@ export const AssistantView: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleVoiceInput}
-                className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-xs font-medium shrink-0"
+                className="px-2.5 py-1 rounded-lg bg-white border border-[#DFE7F1] hover:bg-[#F8FAFD] text-xs font-semibold text-[#15263D] shrink-0 cursor-pointer"
               >
                 {language === "hi" ? "पूर्ण" : language === "mr" ? "पूर्ण" : "Done"}
               </button>
@@ -866,15 +847,15 @@ export const AssistantView: React.FC = () => {
           e.preventDefault();
           sendMessage();
         }}
-        className="p-3.5 border-t border-[#E7ECF2] bg-white flex items-center gap-2"
+        className="p-3.5 border-t border-[#DFE7F1] bg-white flex items-center gap-2"
       >
         <button
           type="button"
           onClick={toggleVoiceInput}
           className={`min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
             isListening
-              ? "bg-[#EF4444] text-white"
-              : "bg-[#F5F7FB] text-[#071B35] hover:bg-[#E7ECF2]"
+              ? "bg-[#DC2626] text-white"
+              : "bg-[#F8FAFD] border border-[#DFE7F1] text-[#15263D] hover:bg-[#EEF3F8]"
           }`}
           title={isListening ? a.stopListen : a.listen}
           aria-label={isListening ? a.stopListen : a.listen}
@@ -888,13 +869,13 @@ export const AssistantView: React.FC = () => {
           onChange={(e) => setInput(e.target.value)}
           placeholder={a.placeholder}
           aria-label={a.placeholder}
-          className="flex-1 min-h-[44px] px-3.5 text-sm border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+          className="flex-1 min-h-[44px] px-3.5 text-sm border border-[#DFE7F1] rounded-xl text-[#15263D] placeholder:text-[#8A99AD] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
         />
 
         <button
           type="submit"
           disabled={!input.trim() || streaming}
-          className="min-h-[44px] px-4 rounded-xl bg-[#071B35] text-white text-xs font-semibold hover:bg-[#102844] disabled:opacity-50 flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+          className="min-h-[44px] px-4 rounded-xl bg-[#15263D] text-white text-xs font-semibold hover:bg-[#263E5E] disabled:opacity-50 flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
         >
           <Send className="w-3.5 h-3.5 text-[#00BAF2]" />
           <span className="hidden sm:inline">{a.send}</span>

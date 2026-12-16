@@ -51,22 +51,22 @@ export const EmergencySimulatorView: React.FC = () => {
       className="space-y-6"
     >
       <div>
-        <h2 className="font-display text-2xl font-extrabold text-[#071B35] tracking-tight">
+        <h2 className="font-display text-2xl font-extrabold text-[#15263D] tracking-tight">
           {m.emergencyTitle}
         </h2>
-        <p className="text-xs text-[#667085] mt-1">{m.emergencySub}</p>
+        <p className="text-xs text-[#607188] mt-1">{m.emergencySub}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Controls */}
         <div className="lg:col-span-5 ks-card p-6 space-y-5">
           <div className="flex items-center gap-2">
-            <Wrench className="w-4 h-4 text-[#00BAF2]" />
-            <h3 className="font-display font-bold text-base text-[#071B35]">{m.scenarioLabel}</h3>
+            <Wrench className="w-4 h-4 text-[#2563EB]" />
+            <h3 className="font-display font-bold text-base text-[#15263D]">{m.scenarioLabel}</h3>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#101828] mb-2">
+            <label className="block text-xs font-medium text-[#15263D] mb-2">
               {m.daysOffLabel}
             </label>
             <SegmentedControl<number>
@@ -83,7 +83,7 @@ export const EmergencySimulatorView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#101828] mb-2">
+            <label className="block text-xs font-medium text-[#15263D] mb-2">
               {m.recoveryDropLabel}
             </label>
             <SegmentedControl<number>
@@ -116,9 +116,9 @@ export const EmergencySimulatorView: React.FC = () => {
           </div>
 
           <div>
-            <div className="flex justify-between text-xs font-medium text-[#101828] mb-2">
+            <div className="flex justify-between text-xs font-medium text-[#15263D] mb-2">
               <span>{m.medicalExpLabel}</span>
-              <span className="font-mono font-bold text-[#071B35] tabular-nums">
+              <span className="font-mono font-bold text-[#15263D] tabular-nums">
                 {formatINR(medicalExpense)}
               </span>
             </div>
@@ -129,14 +129,14 @@ export const EmergencySimulatorView: React.FC = () => {
               step={500}
               value={medicalExpense}
               onChange={(e) => setMedicalExpense(Number(e.target.value))}
-              className="w-full accent-[#071B35] cursor-pointer"
+              className="w-full accent-[#2563EB] cursor-pointer"
             />
           </div>
 
           <div>
-            <div className="flex justify-between text-xs font-medium text-[#101828] mb-2">
+            <div className="flex justify-between text-xs font-medium text-[#15263D] mb-2">
               <span>{m.repairExpLabel}</span>
-              <span className="font-mono font-bold text-[#071B35] tabular-nums">
+              <span className="font-mono font-bold text-[#15263D] tabular-nums">
                 {formatINR(vehicleRepair)}
               </span>
             </div>
@@ -147,7 +147,7 @@ export const EmergencySimulatorView: React.FC = () => {
               step={500}
               value={vehicleRepair}
               onChange={(e) => setVehicleRepair(Number(e.target.value))}
-              className="w-full accent-[#071B35] cursor-pointer"
+              className="w-full accent-[#2563EB] cursor-pointer"
             />
           </div>
         </div>
@@ -156,7 +156,7 @@ export const EmergencySimulatorView: React.FC = () => {
         <div className="lg:col-span-7 space-y-4">
           {sim.projectedDeficit > 0 ? (
             <div className="p-5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3 text-rose-950">
-              <ShieldAlert className="w-5 h-5 text-[#EF4444] shrink-0 mt-0.5" />
+              <ShieldAlert className="w-5 h-5 text-[#DC2626] shrink-0 mt-0.5" />
               <div>
                 <div className="font-display font-bold text-base">
                   {m.deficitLabel}: {formatINR(sim.projectedDeficit)}
@@ -188,63 +188,63 @@ export const EmergencySimulatorView: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="ks-card p-5">
-              <div className="text-xs font-medium text-[#667085]">{m.lostIncomeLabel}</div>
-              <div className="mt-1.5 font-mono text-2xl font-bold text-[#F59E0B] tabular-nums">
+              <div className="text-xs font-medium text-[#607188]">{m.lostIncomeLabel}</div>
+              <div className="mt-1.5 font-mono text-2xl font-bold text-[#D97706] tabular-nums">
                 <AnimatedNumber value={sim.lostIncome} formatter={(v) => formatINR(v)} />
               </div>
-              <div className="text-[11px] text-[#667085] mt-1">
+              <div className="text-[11px] text-[#607188] mt-1">
                 {daysWithoutWork} {dayUnit} + {incomeDropPct}%
               </div>
             </div>
 
             <div className="ks-card p-5">
-              <div className="text-xs font-medium text-[#667085]">
+              <div className="text-xs font-medium text-[#607188]">
                 {language === "hi"
                   ? "कुल तत्काल नकदी की ज़रूरत"
                   : language === "mr"
                   ? "एकूण तातडीची रोख गरज"
                   : "Total Immediate Cash Needed"}
               </div>
-              <div className="mt-1.5 font-mono text-2xl font-bold text-[#071B35] tabular-nums">
+              <div className="mt-1.5 font-mono text-2xl font-bold text-[#15263D] tabular-nums">
                 <AnimatedNumber value={sim.totalCashNeeded} formatter={(v) => formatINR(v)} />
               </div>
-              <div className="text-[11px] text-[#667085] mt-1 tabular-nums">
+              <div className="text-[11px] text-[#607188] mt-1 tabular-nums">
                 {formatINR(sim.ongoingEssentialExpenses)} + {formatINR(sim.shockExpenses)}
               </div>
             </div>
 
             <div className="ks-card p-5">
-              <div className="text-xs font-medium text-[#667085]">
+              <div className="text-xs font-medium text-[#607188]">
                 {language === "hi"
                   ? "आपातकालीन फंड से कवर"
                   : language === "mr"
                   ? "आपत्कालीन निधीतून भरपाई"
                   : "Covered by Emergency Buffer"}
               </div>
-              <div className="mt-1.5 font-mono text-2xl font-bold text-[#14B8A6] tabular-nums">
+              <div className="mt-1.5 font-mono text-2xl font-bold text-[#0D9488] tabular-nums">
                 <AnimatedNumber
                   value={sim.coveredByEmergencyFund}
                   formatter={(v) => formatINR(v)}
                 />
               </div>
-              <div className="text-[11px] text-[#667085] mt-1 tabular-nums">
+              <div className="text-[11px] text-[#607188] mt-1 tabular-nums">
                 {UI_COPY[language].dashboard.liquidBalanceLabel} {formatINR(sim.coveredByBalance)}
               </div>
             </div>
 
-            <div className="ks-dark-panel rounded-2xl p-5">
-              <div className="text-xs font-medium text-[#00BAF2]">
+            <div className="ks-focal-panel p-5">
+              <div className="text-xs font-semibold text-[#2563EB]">
                 {language === "hi"
                   ? "रिकवरी बचत लक्ष्य"
                   : language === "mr"
                   ? "रिकव्हरी बचत लक्ष्य"
                   : "Recovery Pace Target"}
               </div>
-              <div className="mt-1.5 font-mono text-2xl font-bold text-white tabular-nums">
+              <div className="mt-1.5 font-mono text-2xl font-bold text-[#15263D] tabular-nums">
                 <AnimatedNumber value={sim.dailyRecoverySave} formatter={(v) => formatINR(v)} />
                 {UI_COPY[language].landing.perShift}
               </div>
-              <div className="text-[11px] text-slate-300 mt-1 tabular-nums">
+              <div className="text-[11px] text-[#607188] mt-1 tabular-nums">
                 {language === "hi"
                   ? `लगभग ${sim.recoveryDays} शिफ्ट में फंड फिर से पूरा होगा`
                   : language === "mr"
@@ -258,21 +258,21 @@ export const EmergencySimulatorView: React.FC = () => {
           {sim.totalCashNeeded > 0 && (
             <div className="ks-card p-5 space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-display font-bold text-[#071B35]">
+                <span className="font-display font-bold text-[#15263D]">
                   {language === "hi"
                     ? "आपातकालीन नकदी कवरेज संरचना"
                     : language === "mr"
                     ? "आपत्कालीन रोख कव्हरेज रचना"
                     : "Shock Coverage Breakdown"}
                 </span>
-                <span className="font-mono font-semibold text-[#071B35] tabular-nums">
+                <span className="font-mono font-semibold text-[#15263D] tabular-nums">
                   {formatINR(sim.totalCashNeeded)}
                 </span>
               </div>
-              <div className="w-full h-3 rounded-full bg-[#F5F7FB] overflow-hidden flex">
+              <div className="w-full h-3 rounded-full bg-[#EEF3F8] overflow-hidden flex">
                 {sim.coveredByEmergencyFund > 0 && (
                   <div
-                    className="h-full bg-[#14B8A6]"
+                    className="h-full bg-[#0D9488]"
                     style={{
                       width: `${Math.round((sim.coveredByEmergencyFund / sim.totalCashNeeded) * 100)}%`,
                     }}
@@ -280,7 +280,7 @@ export const EmergencySimulatorView: React.FC = () => {
                 )}
                 {sim.coveredByBalance > 0 && (
                   <div
-                    className="h-full bg-[#00BAF2]"
+                    className="h-full bg-[#2563EB]"
                     style={{
                       width: `${Math.round((sim.coveredByBalance / sim.totalCashNeeded) * 100)}%`,
                     }}
@@ -288,25 +288,25 @@ export const EmergencySimulatorView: React.FC = () => {
                 )}
                 {sim.projectedDeficit > 0 && (
                   <div
-                    className="h-full bg-[#EF4444]"
+                    className="h-full bg-[#DC2626]"
                     style={{
                       width: `${Math.round((sim.projectedDeficit / sim.totalCashNeeded) * 100)}%`,
                     }}
                   />
                 )}
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#667085] tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#607188] tabular-nums">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#14B8A6]" />
+                  <span className="w-2 h-2 rounded-full bg-[#0D9488]" />
                   {UI_COPY[language].dashboard.emergencyFund}: {formatINR(sim.coveredByEmergencyFund)}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#00BAF2]" />
+                  <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
                   {UI_COPY[language].dashboard.liquidBalanceLabel} {formatINR(sim.coveredByBalance)}
                 </span>
                 {sim.projectedDeficit > 0 && (
-                  <span className="inline-flex items-center gap-1.5 text-[#EF4444] font-medium">
-                    <span className="w-2 h-2 rounded-full bg-[#EF4444]" />
+                  <span className="inline-flex items-center gap-1.5 text-[#DC2626] font-medium">
+                    <span className="w-2 h-2 rounded-full bg-[#DC2626]" />
                     {m.deficitLabel}: {formatINR(sim.projectedDeficit)}
                   </span>
                 )}
@@ -315,8 +315,8 @@ export const EmergencySimulatorView: React.FC = () => {
           )}
 
           <div className="ks-card p-6 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#071B35]">
-              <AlertTriangle className="w-4 h-4 text-[#00BAF2]" />
+            <div className="flex items-center gap-2 text-xs font-bold text-[#15263D]">
+              <AlertTriangle className="w-4 h-4 text-[#2563EB]" />
               <span>
                 {language === "hi"
                   ? "सुधारित रिकवरी योजना"
@@ -325,9 +325,9 @@ export const EmergencySimulatorView: React.FC = () => {
                   : "Deterministic Recovery Plan"}
               </span>
             </div>
-            <ul className="space-y-2 text-xs text-[#101828] leading-relaxed">
+            <ul className="space-y-2 text-xs text-[#15263D] leading-relaxed">
               {localizedRecoveryPlan.map((step, i) => (
-                <li key={i} className="pb-2.5 border-b border-[#E7ECF2] last:border-0 last:pb-0">
+                <li key={i} className="pb-2.5 border-b border-[#DFE7F1] last:border-0 last:pb-0">
                   {step}
                 </li>
               ))}

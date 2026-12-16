@@ -5,36 +5,41 @@
   --font-sans: "DM Sans", "Noto Sans Devanagari", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-ks-navy: #071B35;
-  --color-ks-navy-soft: #102844;
+  --color-ks-ink: #15263D;
+  --color-ks-ink-soft: #263E5E;
   --color-ks-blue: #2563EB;
   --color-ks-cyan: #00BAF2;
   --color-ks-teal: #14B8A6;
-  --color-ks-bg: #F5F7FB;
+  --color-ks-bg: #F5F8FC;
+  --color-ks-bg-secondary: #EEF3F8;
   --color-ks-surface: #FFFFFF;
-  --color-ks-text: #101828;
-  --color-ks-muted: #667085;
-  --color-ks-border: #E7ECF2;
+  --color-ks-surface-soft: #F8FAFD;
+  --color-ks-text: #15263D;
+  --color-ks-muted: #607188;
+  --color-ks-subtle: #8A99AD;
+  --color-ks-border: #DFE7F1;
   --color-ks-success: #16A34A;
-  --color-ks-warning: #F59E0B;
-  --color-ks-danger: #EF4444;
+  --color-ks-warning: #D97706;
+  --color-ks-danger: #DC2626;
 }
 
 :root {
-  --ks-navy-primary: #071B35;
-  --ks-navy-secondary: #102844;
+  --ks-ink: #15263D;
+  --ks-ink-soft: #263E5E;
   --ks-blue-electric: #2563EB;
   --ks-cyan-accent: #00BAF2;
   --ks-teal-growth: #14B8A6;
-  --ks-bg: #F5F7FB;
+  --ks-bg: #F5F8FC;
+  --ks-bg-secondary: #EEF3F8;
   --ks-surface: #FFFFFF;
-  --ks-surface-subtle: #F9FAFC;
-  --ks-text-primary: #101828;
-  --ks-text-secondary: #667085;
-  --ks-border: #E7ECF2;
-  --ks-shadow-sm: 0 1px 2px rgba(7, 27, 53, 0.04), 0 1px 3px rgba(7, 27, 53, 0.025);
-  --ks-shadow-md: 0 10px 28px -10px rgba(7, 27, 53, 0.08), 0 2px 6px rgba(7, 27, 53, 0.03);
-  --ks-shadow-lg: 0 24px 56px -18px rgba(7, 27, 53, 0.16);
+  --ks-surface-subtle: #F8FAFD;
+  --ks-text-primary: #15263D;
+  --ks-text-secondary: #607188;
+  --ks-text-muted: #8A99AD;
+  --ks-border: #DFE7F1;
+  --ks-shadow-sm: 0 1px 2px rgba(21, 38, 61, 0.035), 0 4px 12px -8px rgba(21, 38, 61, 0.06);
+  --ks-shadow-md: 0 12px 30px -14px rgba(21, 38, 61, 0.1), 0 2px 6px rgba(21, 38, 61, 0.03);
+  --ks-shadow-lg: 0 24px 54px -20px rgba(21, 38, 61, 0.14);
 }
 
 @layer base {
@@ -49,7 +54,7 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.024em;
+    letter-spacing: -0.025em;
   }
 
   h1, h2 {
@@ -61,7 +66,7 @@
   }
 
   button, a, select, input, textarea {
-    outline-color: var(--ks-cyan-accent);
+    outline-color: var(--ks-blue-electric);
   }
 
   button:focus-visible,
@@ -70,7 +75,7 @@
   input:focus-visible,
   textarea:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid var(--ks-cyan-accent);
+    outline: 2px solid var(--ks-blue-electric);
     outline-offset: 2px;
   }
 }
@@ -101,11 +106,27 @@
   box-shadow: var(--ks-shadow-md);
 }
 
+.ks-soft-panel {
+  background-color: var(--ks-surface-subtle);
+  border: 1px solid var(--ks-border);
+  border-radius: 1rem;
+}
+
+.ks-focal-panel {
+  background: radial-gradient(120% 100% at 100% 0%, rgba(0, 186, 242, 0.09) 0%, transparent 56%),
+    linear-gradient(160deg, #FFFFFF 0%, #F8FAFD 68%, #EEF3F8 100%);
+  color: var(--ks-text-primary);
+  border: 1px solid #D3DFEE;
+  box-shadow: var(--ks-shadow-sm);
+}
+
+/* Kept as light architectural focal surface so existing references remain cohesive light-mode */
 .ks-dark-panel {
-  background: radial-gradient(120% 100% at 100% 0%, rgba(0, 186, 242, 0.14) 0%, transparent 52%),
-    linear-gradient(155deg, #071B35 0%, #0D2340 62%, #0A1E38 100%);
-  color: #F8FAFC;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: radial-gradient(120% 100% at 100% 0%, rgba(0, 186, 242, 0.1) 0%, transparent 58%),
+    linear-gradient(160deg, #FFFFFF 0%, #F8FAFD 66%, #EEF3F8 100%);
+  color: var(--ks-text-primary);
+  border: 1px solid #D3DFEE;
+  box-shadow: var(--ks-shadow-sm);
 }
 
 .ks-hairline-divider {
@@ -114,16 +135,16 @@
 
 .ks-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(7, 27, 53, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(7, 27, 53, 0.032) 1px, transparent 1px);
+    linear-gradient(to right, rgba(21, 38, 61, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 38, 61, 0.04) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
-.ks-grid-pattern-dark {
+.ks-grid-pattern-soft {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
+    linear-gradient(to right, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 /* Custom subtle scrollbars */
@@ -137,12 +158,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(102, 112, 133, 0.28);
+  background: rgba(96, 113, 136, 0.25);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(102, 112, 133, 0.48);
+  background: rgba(96, 113, 136, 0.45);
 }
 
 @media print {

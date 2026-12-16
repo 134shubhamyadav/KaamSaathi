@@ -23,7 +23,7 @@ const PLATFORM_OPTIONS = [
   "Freelance / Direct",
 ];
 
-const GOAL_TEMPLATES_BY_LANG: Record<Language, string[]> = {
+const SUGGESTED_GOALS_BY_LANG: Record<Language, string[]> = {
   en: [
     "Build 2-month emergency safety buffer",
     "Save for vehicle maintenance & tyres",
@@ -58,7 +58,7 @@ export const OnboardingView: React.FC = () => {
   } = useWorkspace();
 
   const m = UI_COPY[uiLang].modules;
-  const goalTemplates = GOAL_TEMPLATES_BY_LANG[uiLang] ?? GOAL_TEMPLATES_BY_LANG.en;
+  const suggestedGoals = SUGGESTED_GOALS_BY_LANG[uiLang] ?? SUGGESTED_GOALS_BY_LANG.en;
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [name, setName] = useState("");
@@ -72,7 +72,7 @@ export const OnboardingView: React.FC = () => {
   const [currentBalance, setCurrentBalance] = useState(5000);
   const [emergencySavings, setEmergencySavings] = useState(6000);
   const [existingMonthlyEmi, setExistingMonthlyEmi] = useState(2500);
-  const [selectedGoals, setSelectedGoals] = useState<string[]>([goalTemplates[0]]);
+  const [selectedGoals, setSelectedGoals] = useState<string[]>([suggestedGoals[0]]);
   const [seedSampleHistory, setSeedSampleHistory] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -188,10 +188,10 @@ export const OnboardingView: React.FC = () => {
       {/* Quick Demo Persona Selector */}
       <div>
         <div className="mb-3">
-          <h2 className="font-display text-2xl font-extrabold text-[#071B35] tracking-tight">
+          <h2 className="font-display text-2xl font-extrabold text-[#15263D] tracking-tight">
             {m.onboardingTitle}
           </h2>
-          <p className="text-xs text-[#667085] mt-1">{m.onboardingSub}</p>
+          <p className="text-xs text-[#607188] mt-1">{m.onboardingSub}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -202,7 +202,7 @@ export const OnboardingView: React.FC = () => {
                 key={profile.id}
                 className={`ks-card p-5 transition-all flex flex-col justify-between ${
                   isSelected
-                    ? "border-[#00BAF2] ring-2 ring-[#00BAF2]/25"
+                    ? "border-[#2563EB] ring-2 ring-[#2563EB]/20 bg-[#F8FAFD]"
                     : "hover:border-[#CBD5E1]"
                 }`}
               >
@@ -214,24 +214,24 @@ export const OnboardingView: React.FC = () => {
                       sizeClass="w-12 h-12"
                     />
                     <div className="min-w-0">
-                      <div className="font-display font-bold text-sm text-[#071B35] truncate">
+                      <div className="font-display font-bold text-sm text-[#15263D] truncate">
                         {profile.name}
                       </div>
-                      <div className="text-xs text-[#667085]">
+                      <div className="text-xs text-[#607188]">
                         {profile.city} · {getOccupationLabel(profile.occupation, uiLang)}
                       </div>
                     </div>
                   </div>
-                  <div className="mt-4 space-y-1.5 text-xs text-[#667085]">
+                  <div className="mt-4 space-y-1.5 text-xs text-[#607188]">
                     <div className="flex justify-between">
                       <span>{UI_COPY[uiLang].dashboard.colPlatform}</span>
-                      <span className="font-medium text-[#101828]">
+                      <span className="font-medium text-[#15263D]">
                         {profile.platforms.slice(0, 2).join(", ")}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span>{UI_COPY[uiLang].dashboard.emergencyFund}</span>
-                      <span className="font-mono font-semibold text-[#071B35] tabular-nums">
+                      <span className="font-mono font-semibold text-[#15263D] tabular-nums">
                         {formatINR(profile.emergencySavings)}
                       </span>
                     </div>
@@ -243,7 +243,7 @@ export const OnboardingView: React.FC = () => {
                           ? "मासिक EMI"
                           : "Monthly EMI"}
                       </span>
-                      <span className="font-mono font-semibold text-[#071B35] tabular-nums">
+                      <span className="font-mono font-semibold text-[#15263D] tabular-nums">
                         {formatINR(profile.existingMonthlyEmi)}
                       </span>
                     </div>
@@ -255,7 +255,7 @@ export const OnboardingView: React.FC = () => {
                           ? "व्यवहार नोंदी"
                           : "Ledger History"}
                       </span>
-                      <span className="font-mono text-[#101828] tabular-nums">
+                      <span className="font-mono text-[#15263D] tabular-nums">
                         {transactions.length}{" "}
                         {uiLang === "hi"
                           ? "प्रविष्टियाँ"
@@ -273,10 +273,10 @@ export const OnboardingView: React.FC = () => {
                     switchProfile(profile.id);
                     setActiveRoute("dashboard");
                   }}
-                  className={`mt-4 w-full py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  className={`mt-4 w-full py-2.5 px-3 min-h-[40px] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-[#00BAF2]/15 text-[#071B35]"
-                      : "bg-[#071B35] text-white hover:bg-[#102844]"
+                      ? "bg-[#EEF3F8] border border-[#DFE7F1] text-[#15263D] hover:bg-[#E4ECF5]"
+                      : "bg-[#15263D] text-white hover:bg-[#263E5E]"
                   }`}
                 >
                   <UserCheck className="w-3.5 h-3.5" />
@@ -302,13 +302,13 @@ export const OnboardingView: React.FC = () => {
 
       {/* Multi-Step Custom Worker Onboarding */}
       <div className="ks-card-elevated p-6 sm:p-7 max-w-3xl">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-[#E7ECF2]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-[#DFE7F1]">
           <div>
-            <h3 className="font-display text-lg font-bold text-[#071B35] flex items-center gap-2">
-              <UserPlus className="w-5 h-5 text-[#00BAF2]" />
+            <h3 className="font-display text-lg font-bold text-[#15263D] flex items-center gap-2">
+              <UserPlus className="w-5 h-5 text-[#2563EB]" />
               <span>{m.customSetupTitle}</span>
             </h3>
-            <p className="text-xs text-[#667085] mt-0.5">
+            <p className="text-xs text-[#607188] mt-0.5">
               {uiLang === "hi"
                 ? "अपनी आय का लक्ष्य, भाषा और सुरक्षा लक्ष्य चुनें।"
                 : uiLang === "mr"
@@ -340,9 +340,9 @@ export const OnboardingView: React.FC = () => {
         </div>
 
         {/* 3-step visual progress track */}
-        <div className="mt-4 w-full h-1.5 bg-[#F5F7FB] rounded-full overflow-hidden">
+        <div className="mt-4 w-full h-1.5 bg-[#EEF3F8] rounded-full overflow-hidden">
           <div
-            className="h-full bg-[#00BAF2] rounded-full transition-all duration-300"
+            className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
             style={{ width: `${Math.round((step / 3) * 100)}%` }}
           />
         </div>
@@ -364,7 +364,7 @@ export const OnboardingView: React.FC = () => {
               className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4"
             >
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#101828] mb-1">
+                <label className="block text-xs font-medium text-[#15263D] mb-1">
                   {uiLang === "hi" ? "पूरा नाम" : uiLang === "mr" ? "पूर्ण नाव" : "Full Name"}
                 </label>
                 <input
@@ -381,12 +381,12 @@ export const OnboardingView: React.FC = () => {
                       ? "उदा. विक्रम पाटील"
                       : "e.g., Vikram Patil"
                   }
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#101828] mb-1">
+                <label className="block text-xs font-medium text-[#15263D] mb-1">
                   {uiLang === "hi" ? "उम्र" : uiLang === "mr" ? "वय" : "Age"}
                 </label>
                 <input
@@ -395,12 +395,12 @@ export const OnboardingView: React.FC = () => {
                   max={70}
                   value={age}
                   onChange={(e) => setAge(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#101828] mb-1">
+                <label className="block text-xs font-medium text-[#15263D] mb-1">
                   {uiLang === "hi" ? "शहर" : uiLang === "mr" ? "शहर" : "City"}
                 </label>
                 <input
@@ -408,12 +408,12 @@ export const OnboardingView: React.FC = () => {
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="Mumbai, Pune, Bengaluru, Delhi..."
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#101828] mb-1">
+                <label className="block text-xs font-medium text-[#15263D] mb-1">
                   {uiLang === "hi"
                     ? "मुख्य काम का प्रकार"
                     : uiLang === "mr"
@@ -423,7 +423,7 @@ export const OnboardingView: React.FC = () => {
                 <select
                   value={occupation}
                   onChange={(e) => setOccupation(e.target.value as Occupation)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#E7ECF2] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
                 >
                   <option value="Delivery Partner">
                     {getOccupationLabel("Delivery Partner", uiLang)}
@@ -437,7 +437,7 @@ export const OnboardingView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#101828] mb-1">
+                <label className="block text-xs font-medium text-[#15263D] mb-1">
                   {uiLang === "hi"
                     ? "पसंदीदा भाषा"
                     : uiLang === "mr"
@@ -447,7 +447,7 @@ export const OnboardingView: React.FC = () => {
                 <select
                   value={preferredLang}
                   onChange={(e) => setPreferredLang(e.target.value as Language)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#E7ECF2] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
                 >
                   <option value="en">English</option>
                   <option value="hi">Hindi (हिन्दी)</option>
@@ -472,7 +472,7 @@ export const OnboardingView: React.FC = () => {
                     setError(null);
                     setStep(2);
                   }}
-                  className="px-5 py-2.5 rounded-xl bg-[#071B35] text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-[#102844] cursor-pointer transition-colors"
+                  className="px-5 py-2.5 min-h-[40px] rounded-xl bg-[#15263D] text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-[#263E5E] cursor-pointer transition-colors"
                 >
                   <span>{m.nextStep}</span>
                   <ChevronRight className="w-4 h-4" />
@@ -491,7 +491,7 @@ export const OnboardingView: React.FC = () => {
               className="mt-5 space-y-5"
             >
               <div>
-                <label className="block text-xs font-medium text-[#101828] mb-2">
+                <label className="block text-xs font-medium text-[#15263D] mb-2">
                   {uiLang === "hi"
                     ? "सक्रिय गिग प्लेटफ़ॉर्म चुनें"
                     : uiLang === "mr"
@@ -506,10 +506,10 @@ export const OnboardingView: React.FC = () => {
                         key={p}
                         type="button"
                         onClick={() => togglePlatform(p)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+                        className={`px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
                           selected
-                            ? "bg-[#071B35] text-white border-[#071B35]"
-                            : "bg-white text-[#101828] border-[#E7ECF2] hover:bg-[#F5F7FB]"
+                            ? "bg-[#15263D] text-white border-[#15263D]"
+                            : "bg-white text-[#15263D] border-[#DFE7F1] hover:bg-[#F8FAFD]"
                         }`}
                       >
                         {p}
@@ -521,7 +521,7 @@ export const OnboardingView: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#101828] mb-1">
+                  <label className="block text-xs font-medium text-[#15263D] mb-1">
                     {uiLang === "hi"
                       ? "मासिक कमाई लक्ष्य (₹)"
                       : uiLang === "mr"
@@ -532,12 +532,12 @@ export const OnboardingView: React.FC = () => {
                     type="number"
                     value={monthlyIncomeTarget}
                     onChange={(e) => setMonthlyIncomeTarget(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                    className="w-full px-3.5 py-2.5 text-sm font-mono text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#101828] mb-1">
+                  <label className="block text-xs font-medium text-[#15263D] mb-1">
                     {uiLang === "hi"
                       ? "तय मासिक खर्च — किराया व बिल (₹)"
                       : uiLang === "mr"
@@ -548,12 +548,12 @@ export const OnboardingView: React.FC = () => {
                     type="number"
                     value={monthlyFixedObligations}
                     onChange={(e) => setMonthlyFixedObligations(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                    className="w-full px-3.5 py-2.5 text-sm font-mono text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#101828] mb-1">
+                  <label className="block text-xs font-medium text-[#15263D] mb-1">
                     {uiLang === "hi"
                       ? "मौजूदा नकद बैलेंस (₹)"
                       : uiLang === "mr"
@@ -564,12 +564,12 @@ export const OnboardingView: React.FC = () => {
                     type="number"
                     value={currentBalance}
                     onChange={(e) => setCurrentBalance(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                    className="w-full px-3.5 py-2.5 text-sm font-mono text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#101828] mb-1">
+                  <label className="block text-xs font-medium text-[#15263D] mb-1">
                     {uiLang === "hi"
                       ? "मौजूदा आपातकालीन बचत (₹)"
                       : uiLang === "mr"
@@ -580,12 +580,12 @@ export const OnboardingView: React.FC = () => {
                     type="number"
                     value={emergencySavings}
                     onChange={(e) => setEmergencySavings(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                    className="w-full px-3.5 py-2.5 text-sm font-mono text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#101828] mb-1">
+                  <label className="block text-xs font-medium text-[#15263D] mb-1">
                     {uiLang === "hi"
                       ? "मौजूदा मासिक लोन / वाहन EMI (₹)"
                       : uiLang === "mr"
@@ -596,7 +596,7 @@ export const OnboardingView: React.FC = () => {
                     type="number"
                     value={existingMonthlyEmi}
                     onChange={(e) => setExistingMonthlyEmi(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E7ECF2] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00BAF2]/60"
+                    className="w-full px-3.5 py-2.5 text-sm font-mono text-[#15263D] border border-[#DFE7F1] rounded-xl bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
                   />
                 </div>
               </div>
@@ -605,14 +605,14 @@ export const OnboardingView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="px-4 py-2 rounded-xl border border-[#E7ECF2] text-xs font-semibold text-[#667085] hover:text-[#101828] cursor-pointer"
+                  className="px-4 py-2 min-h-[40px] rounded-xl border border-[#DFE7F1] text-xs font-semibold text-[#607188] hover:text-[#15263D] cursor-pointer"
                 >
                   {m.backStep}
                 </button>
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="px-5 py-2.5 rounded-xl bg-[#071B35] text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-[#102844] cursor-pointer transition-colors"
+                  className="px-5 py-2.5 min-h-[40px] rounded-xl bg-[#15263D] text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-[#263E5E] cursor-pointer transition-colors"
                 >
                   <span>{m.nextStep}</span>
                   <ChevronRight className="w-4 h-4" />
@@ -631,7 +631,7 @@ export const OnboardingView: React.FC = () => {
               className="mt-5 space-y-5"
             >
               <div>
-                <label className="block text-xs font-medium text-[#101828] mb-2">
+                <label className="block text-xs font-medium text-[#15263D] mb-2">
                   {uiLang === "hi"
                     ? "मुख्य वित्तीय लक्ष्य चुनें"
                     : uiLang === "mr"
@@ -639,35 +639,35 @@ export const OnboardingView: React.FC = () => {
                     : "Select Primary Financial Goals"}
                 </label>
                 <div className="space-y-2">
-                  {goalTemplates.map((g) => {
+                  {suggestedGoals.map((g) => {
                     const selected = selectedGoals.includes(g);
                     return (
                       <button
                         key={g}
                         type="button"
                         onClick={() => toggleGoal(g)}
-                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-medium text-left transition-colors cursor-pointer ${
+                        className={`w-full flex items-center justify-between px-3.5 py-2.5 min-h-[40px] rounded-xl border text-xs font-medium text-left transition-colors cursor-pointer ${
                           selected
-                            ? "border-[#071B35] bg-[#00BAF2]/10 text-[#071B35]"
-                            : "border-[#E7ECF2] text-[#101828] hover:bg-[#F5F7FB]"
+                            ? "border-[#2563EB] bg-[#2563EB]/8 text-[#15263D]"
+                            : "border-[#DFE7F1] text-[#15263D] hover:bg-[#F8FAFD]"
                         }`}
                       >
                         <span>{g}</span>
-                        {selected && <Check className="w-4 h-4" />}
+                        {selected && <Check className="w-4 h-4 text-[#2563EB]" />}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#F5F7FB] border border-[#E7ECF2] cursor-pointer">
+              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#F8FAFD] border border-[#DFE7F1] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={seedSampleHistory}
                   onChange={(e) => setSeedSampleHistory(e.target.checked)}
                   className="mt-0.5"
                 />
-                <span className="text-xs text-[#101828] leading-relaxed">
+                <span className="text-xs text-[#15263D] leading-relaxed">
                   {uiLang === "hi"
                     ? "मेरी कमाई लक्ष्य के अनुसार 20 शुरुआती दैनिक शिफ्ट जोड़ें (अनुशंसित, ताकि कामस्कोर व 7-दिन का अनुमान तुरंत तैयार हो)।"
                     : uiLang === "mr"
@@ -680,14 +680,14 @@ export const OnboardingView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="px-4 py-2 rounded-xl border border-[#E7ECF2] text-xs font-semibold text-[#667085] hover:text-[#101828] cursor-pointer"
+                  className="px-4 py-2 min-h-[40px] rounded-xl border border-[#DFE7F1] text-xs font-semibold text-[#607188] hover:text-[#15263D] cursor-pointer"
                 >
                   {m.backStep}
                 </button>
                 <button
                   type="button"
                   onClick={handleFinish}
-                  className="px-5 py-2.5 rounded-xl bg-[#14B8A6] text-white text-xs font-semibold hover:bg-[#0D9488] transition-colors cursor-pointer"
+                  className="px-5 py-2.5 min-h-[40px] rounded-xl bg-[#0D9488] text-white text-xs font-semibold hover:bg-[#0F766E] transition-colors cursor-pointer"
                 >
                   {m.createWorkspaceBtn}
                 </button>

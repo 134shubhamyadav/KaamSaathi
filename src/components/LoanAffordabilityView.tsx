@@ -60,19 +60,19 @@ export const LoanAffordabilityView: React.FC = () => {
       className="space-y-6"
     >
       <div>
-        <h2 className="font-display text-2xl font-extrabold text-[#071B35] tracking-tight">
+        <h2 className="font-display text-2xl font-extrabold text-[#15263D] tracking-tight">
           {m.loansTitle}
         </h2>
-        <p className="text-xs text-[#667085] mt-1">{m.loansSub}</p>
+        <p className="text-xs text-[#607188] mt-1">{m.loansSub}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Inputs */}
         <div className="lg:col-span-5 ks-card p-6 space-y-5">
-          <h3 className="font-display font-bold text-base text-[#071B35]">{m.loanParamsTitle}</h3>
+          <h3 className="font-display font-bold text-base text-[#15263D]">{m.loanParamsTitle}</h3>
 
           <div>
-            <div className="flex justify-between text-xs font-medium text-[#101828] mb-2">
+            <div className="flex justify-between text-xs font-medium text-[#15263D] mb-2">
               <span>{m.loanAmountLabel}</span>
               <span className="font-mono font-bold text-[#2563EB] tabular-nums">
                 {formatINR(principal)}
@@ -85,16 +85,16 @@ export const LoanAffordabilityView: React.FC = () => {
               step={5000}
               value={principal}
               onChange={(e) => setPrincipal(Number(e.target.value))}
-              className="w-full accent-[#071B35] cursor-pointer"
+              className="w-full accent-[#2563EB] cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] text-[#667085] mt-1">
+            <div className="flex justify-between text-[11px] text-[#607188] mt-1">
               <span>₹5,000</span>
               <span>₹2,50,000</span>
             </div>
           </div>
 
           <div>
-            <div className="flex justify-between text-xs font-medium text-[#101828] mb-2">
+            <div className="flex justify-between text-xs font-medium text-[#15263D] mb-2">
               <span>{m.interestRateLabel}</span>
               <span className="font-mono font-bold text-[#2563EB] tabular-nums">
                 {annualRatePct}% p.a.
@@ -107,9 +107,9 @@ export const LoanAffordabilityView: React.FC = () => {
               step={0.5}
               value={annualRatePct}
               onChange={(e) => setAnnualRatePct(Number(e.target.value))}
-              className="w-full accent-[#071B35] cursor-pointer"
+              className="w-full accent-[#2563EB] cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] text-[#667085] mt-1">
+            <div className="flex justify-between text-[11px] text-[#607188] mt-1">
               <span>
                 {language === "hi" ? "8% (सुरक्षित लोन)" : language === "mr" ? "8% (तारण कर्ज)" : "8% (Secured)"}
               </span>
@@ -120,9 +120,9 @@ export const LoanAffordabilityView: React.FC = () => {
           </div>
 
           <div>
-            <div className="flex justify-between text-xs font-medium text-[#101828] mb-2">
+            <div className="flex justify-between text-xs font-medium text-[#15263D] mb-2">
               <span>{m.tenureLabel}</span>
-              <span className="font-mono font-bold text-[#071B35] tabular-nums">
+              <span className="font-mono font-bold text-[#15263D] tabular-nums">
                 {tenureMonths} {moUnit}
               </span>
             </div>
@@ -157,9 +157,9 @@ export const LoanAffordabilityView: React.FC = () => {
             {isComfortable ? (
               <CheckCircle2 className="w-5 h-5 text-[#16A34A] shrink-0 mt-0.5" />
             ) : isStretch ? (
-              <AlertTriangle className="w-5 h-5 text-[#F59E0B] shrink-0 mt-0.5" />
+              <AlertTriangle className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
             ) : (
-              <ShieldAlert className="w-5 h-5 text-[#EF4444] shrink-0 mt-0.5" />
+              <ShieldAlert className="w-5 h-5 text-[#DC2626] shrink-0 mt-0.5" />
             )}
             <div>
               <div className="font-display font-bold text-base">
@@ -171,21 +171,21 @@ export const LoanAffordabilityView: React.FC = () => {
 
           {/* Numeric Breakdown */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="ks-dark-panel rounded-2xl p-5">
-              <div className="text-xs font-medium text-[#00BAF2]">{m.proposedEmiLabel}</div>
-              <div className="mt-1.5 font-mono text-2xl font-bold text-white tabular-nums">
+            <div className="ks-focal-panel p-5">
+              <div className="text-xs font-semibold text-[#2563EB]">{m.proposedEmiLabel}</div>
+              <div className="mt-1.5 font-mono text-2xl font-bold text-[#15263D] tabular-nums">
                 <AnimatedNumber value={result.emi} formatter={(v) => formatINR(v)} />
               </div>
             </div>
             <div className="ks-card p-5">
-              <div className="text-xs font-medium text-[#667085]">{m.totalInterestLabel}</div>
-              <div className="mt-1.5 font-mono text-2xl font-bold text-[#F59E0B] tabular-nums">
+              <div className="text-xs font-medium text-[#607188]">{m.totalInterestLabel}</div>
+              <div className="mt-1.5 font-mono text-2xl font-bold text-[#D97706] tabular-nums">
                 <AnimatedNumber value={result.totalInterest} formatter={(v) => formatINR(v)} />
               </div>
             </div>
             <div className="ks-card p-5">
-              <div className="text-xs font-medium text-[#667085]">{m.totalRepayLabel}</div>
-              <div className="mt-1.5 font-mono text-2xl font-bold text-[#071B35] tabular-nums">
+              <div className="text-xs font-medium text-[#607188]">{m.totalRepayLabel}</div>
+              <div className="mt-1.5 font-mono text-2xl font-bold text-[#15263D] tabular-nums">
                 <AnimatedNumber value={result.totalRepayment} formatter={(v) => formatINR(v)} />
               </div>
             </div>
@@ -194,25 +194,25 @@ export const LoanAffordabilityView: React.FC = () => {
           {/* Cash Flow Stress Table */}
           <div className="ks-card p-6 space-y-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="font-display font-bold text-sm text-[#071B35]">{m.stressTableTitle}</h4>
-              <span className="font-mono font-semibold text-[#071B35] tabular-nums">
+              <h4 className="font-display font-bold text-sm text-[#15263D]">{m.stressTableTitle}</h4>
+              <span className="font-mono font-semibold text-[#15263D] tabular-nums">
                 DTI {result.dtiPct}%
               </span>
             </div>
 
             {/* Visual DTI Safety Threshold Bar */}
             <div>
-              <div className="w-full h-2.5 rounded-full bg-[#F5F7FB] border border-[#E7ECF2] overflow-hidden relative">
+              <div className="w-full h-2.5 rounded-full bg-[#EEF3F8] border border-[#DFE7F1] overflow-hidden relative">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
-                    isComfortable ? "bg-[#14B8A6]" : isStretch ? "bg-[#F59E0B]" : "bg-[#EF4444]"
+                    isComfortable ? "bg-[#0D9488]" : isStretch ? "bg-[#D97706]" : "bg-[#DC2626]"
                   }`}
                   style={{ width: `${Math.min(100, Math.round((result.dtiPct / 65) * 100))}%` }}
                 />
               </div>
-              <div className="flex justify-between text-[11px] text-[#667085] mt-1 tabular-nums">
+              <div className="flex justify-between text-[11px] text-[#607188] mt-1 tabular-nums">
                 <span>0%</span>
-                <span className="font-medium text-[#071B35]">
+                <span className="font-medium text-[#15263D]">
                   {language === "hi"
                     ? "सुरक्षित सीमा ≤ 35%"
                     : language === "mr"
@@ -223,33 +223,33 @@ export const LoanAffordabilityView: React.FC = () => {
               </div>
             </div>
 
-            <div className="divide-y divide-[#E7ECF2]">
+            <div className="divide-y divide-[#DFE7F1]">
               <div className="py-2.5 flex justify-between">
-                <span className="text-[#667085]">
+                <span className="text-[#607188]">
                   {language === "hi"
                     ? "सुरक्षित मासिक गिग कमाई (82%)"
                     : language === "mr"
                     ? "सुरक्षित मासिक गिग उत्पन्न (82%)"
                     : "Conservative Monthly Gig Income"}
                 </span>
-                <span className="font-mono font-semibold text-[#071B35] tabular-nums">
+                <span className="font-mono font-semibold text-[#15263D] tabular-nums">
                   {formatINR(result.conservativeMonthlyIncome)}
                 </span>
               </div>
               <div className="py-2.5 flex justify-between">
-                <span className="text-[#667085]">
+                <span className="text-[#607188]">
                   {language === "hi"
                     ? "मौजूदा मासिक EMI"
                     : language === "mr"
                     ? "सध्याचा मासिक EMI"
                     : "Existing Monthly EMI"}
                 </span>
-                <span className="font-mono font-semibold text-[#071B35] tabular-nums">
+                <span className="font-mono font-semibold text-[#15263D] tabular-nums">
                   {formatINR(result.existingEmi)}
                 </span>
               </div>
               <div className="py-2.5 flex justify-between">
-                <span className="text-[#667085]">
+                <span className="text-[#607188]">
                   {language === "hi"
                     ? "नई + पुरानी कुल मासिक EMI"
                     : language === "mr"
@@ -261,7 +261,7 @@ export const LoanAffordabilityView: React.FC = () => {
                 </span>
               </div>
               <div className="py-2.5 flex justify-between">
-                <span className="text-[#667085]">
+                <span className="text-[#607188]">
                   {language === "hi"
                     ? "नई EMI के बाद मासिक शेष बचत"
                     : language === "mr"
@@ -270,7 +270,7 @@ export const LoanAffordabilityView: React.FC = () => {
                 </span>
                 <span
                   className={`font-mono font-semibold tabular-nums ${
-                    result.postLoanSurplus < 2000 ? "text-[#EF4444]" : "text-[#16A34A]"
+                    result.postLoanSurplus < 2000 ? "text-[#DC2626]" : "text-[#16A34A]"
                   }`}
                 >
                   {formatINR(result.postLoanSurplus)}
@@ -282,7 +282,7 @@ export const LoanAffordabilityView: React.FC = () => {
       </div>
 
       {/* Responsible Lending Notice */}
-      <div className="bg-white border border-[#E7ECF2] rounded-2xl p-4 flex items-start gap-2.5 text-xs text-[#667085]">
+      <div className="bg-[#F8FAFD] border border-[#DFE7F1] rounded-2xl p-4 flex items-start gap-2.5 text-xs text-[#607188]">
         <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
         <span>
           {language === "hi"

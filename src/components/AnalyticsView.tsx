@@ -160,13 +160,13 @@ export const AnalyticsView: React.FC = () => {
       .sort((a, b) => b.earnings - a.earnings);
   }, [periodTxns]);
 
-  const darkTooltipStyle = {
-    backgroundColor: "#071B35",
+  const chartTooltipStyle = {
+    backgroundColor: "#FFFFFF",
     borderRadius: "12px",
-    border: "1px solid rgba(255,255,255,0.14)",
-    color: "#F8FAFC",
+    border: "1px solid #DFE7F1",
+    color: "#15263D",
     fontSize: "12px",
-    boxShadow: "0 14px 32px rgba(7,27,53,0.3)",
+    boxShadow: "0 12px 28px -12px rgba(21,38,61,0.18)",
   };
 
   const granularityLabel =
@@ -189,10 +189,10 @@ export const AnalyticsView: React.FC = () => {
       {/* Header + Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-extrabold text-[#071B35] tracking-tight">
+          <h2 className="font-display text-2xl font-extrabold text-[#15263D] tracking-tight">
             {m.analyticsTitle}
           </h2>
-          <p className="text-xs text-[#667085] mt-1">{m.analyticsSub}</p>
+          <p className="text-xs text-[#607188] mt-1">{m.analyticsSub}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -219,36 +219,36 @@ export const AnalyticsView: React.FC = () => {
         </div>
       </div>
 
-      {/* AdStuff-inspired Top KPI Summary Strip */}
+      {/* Top KPI Summary Strip */}
       <motion.div
         variants={STAGGER_CONTAINER}
         initial="initial"
         animate="animate"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        <motion.div variants={STAGGER_ITEM} className="ks-dark-panel rounded-2xl p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#00BAF2]">
+        <motion.div variants={STAGGER_ITEM} className="ks-focal-panel rounded-2xl p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#2563EB]">
             <span>{d.earnings}</span>
             <TrendingUp className="w-4 h-4" aria-hidden="true" />
           </div>
-          <div className="mt-2 font-mono text-2xl font-bold text-white tabular-nums">
+          <div className="mt-2 font-mono text-2xl font-bold text-[#15263D] tabular-nums">
             <AnimatedNumber value={periodMetrics.totalEarnings} formatter={(v) => formatINR(v)} />
           </div>
-          <div className="mt-1.5 text-[11px] text-slate-300 tabular-nums">
+          <div className="mt-1.5 text-[11px] text-[#607188] tabular-nums">
             {periodMetrics.activeWorkDays} {d.shiftsSuffix} · {formatINR(periodMetrics.dailyAverageEarnings)}
             {d.daySuffix}
           </div>
         </motion.div>
 
         <motion.div variants={STAGGER_ITEM} className="ks-card p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#667085]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#607188]">
             <span>{d.surplus}</span>
             <Wallet className="w-4 h-4 text-[#16A34A]" aria-hidden="true" />
           </div>
           <div className="mt-2 font-mono text-2xl font-bold text-[#16A34A] tabular-nums">
             <AnimatedNumber value={periodMetrics.netSurplus} formatter={(v) => formatINR(v)} />
           </div>
-          <div className="mt-1.5 text-[11px] text-[#667085] tabular-nums">
+          <div className="mt-1.5 text-[11px] text-[#607188] tabular-nums">
             {retentionRatePct}%{" "}
             {language === "hi"
               ? "कमाई बचत दर"
@@ -259,28 +259,28 @@ export const AnalyticsView: React.FC = () => {
         </motion.div>
 
         <motion.div variants={STAGGER_ITEM} className="ks-card p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#667085]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#607188]">
             <span>{d.expenses}</span>
-            <PieIcon className="w-4 h-4 text-[#F59E0B]" aria-hidden="true" />
+            <PieIcon className="w-4 h-4 text-[#D97706]" aria-hidden="true" />
           </div>
-          <div className="mt-2 font-mono text-2xl font-bold text-[#071B35] tabular-nums">
+          <div className="mt-2 font-mono text-2xl font-bold text-[#15263D] tabular-nums">
             <AnimatedNumber value={periodMetrics.totalExpenses} formatter={(v) => formatINR(v)} />
           </div>
-          <div className="mt-1.5 text-[11px] text-[#667085] tabular-nums">
+          <div className="mt-1.5 text-[11px] text-[#607188] tabular-nums">
             {periodMetrics.expenseRatioPct}
             {d.payoutPctSuffix}
           </div>
         </motion.div>
 
         <motion.div variants={STAGGER_ITEM} className="ks-card p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#667085]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#607188]">
             <span>{m.platformWise}</span>
             <Layers className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
           </div>
-          <div className="mt-2 font-display text-xl font-bold text-[#071B35] truncate">
+          <div className="mt-2 font-display text-xl font-bold text-[#15263D] truncate">
             {topPlatform ? topPlatform.platform : "—"}
           </div>
-          <div className="mt-1.5 text-[11px] text-[#14B8A6] font-mono font-semibold tabular-nums">
+          <div className="mt-1.5 text-[11px] text-[#0D9488] font-mono font-semibold tabular-nums">
             {topPlatform
               ? `${topPlatform.sharePct}% · ${formatINR(topPlatform.earnings)}`
               : "—"}
@@ -293,10 +293,10 @@ export const AnalyticsView: React.FC = () => {
         <div className="lg:col-span-7 ks-card p-6">
           <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
             <div>
-              <h3 className="font-display font-bold text-base text-[#071B35]">
+              <h3 className="font-display font-bold text-base text-[#15263D]">
                 {m.incomeVsExpenses} ({granularityLabel})
               </h3>
-              <p className="text-xs text-[#667085] mt-0.5">
+              <p className="text-xs text-[#607188] mt-0.5">
                 {language === "hi"
                   ? "कुल कमाई बनाम कामकाजी और घरेलू खर्च"
                   : language === "mr"
@@ -306,12 +306,12 @@ export const AnalyticsView: React.FC = () => {
             </div>
             <div className="flex items-center gap-3">
               <div className="hidden sm:flex items-center gap-3 text-[11px] font-medium">
-                <span className="inline-flex items-center gap-1.5 text-[#071B35]">
-                  <span className="w-2 h-2 rounded-full bg-[#00BAF2]" />
+                <span className="inline-flex items-center gap-1.5 text-[#15263D]">
+                  <span className="w-2 h-2 rounded-full bg-[#0099D6]" />
                   {d.earnings}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[#667085]">
-                  <span className="w-2 h-2 rounded-full bg-[#071B35]" />
+                <span className="inline-flex items-center gap-1.5 text-[#607188]">
+                  <span className="w-2 h-2 rounded-full bg-[#15263D]" />
                   {d.expenses}
                 </span>
               </div>
@@ -333,32 +333,32 @@ export const AnalyticsView: React.FC = () => {
               <AreaChart data={flowSeries} margin={{ top: 10, right: 12, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="anIncomeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#00BAF2" stopOpacity={0.34} />
-                    <stop offset="95%" stopColor="#00BAF2" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#0099D6" stopOpacity={0.26} />
+                    <stop offset="95%" stopColor="#0099D6" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="anExpGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#071B35" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#071B35" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#15263D" stopOpacity={0.14} />
+                    <stop offset="95%" stopColor="#15263D" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E7ECF2" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DFE7F1" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11, fill: "#667085" }}
+                  tick={{ fontSize: 11, fill: "#607188" }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: "#667085" }}
+                  tick={{ fontSize: 11, fill: "#607188" }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v) => `₹${v}`}
                 />
                 <Tooltip
                   formatter={(val) => formatINR(Number(val ?? 0))}
-                  contentStyle={darkTooltipStyle}
-                  itemStyle={{ color: "#F8FAFC" }}
-                  labelStyle={{ color: "#94A3B8" }}
+                  contentStyle={chartTooltipStyle}
+                  itemStyle={{ color: "#15263D" }}
+                  labelStyle={{ color: "#607188" }}
                 />
                 {avgBucketIncome > 0 && (
                   <ReferenceLine
@@ -379,7 +379,7 @@ export const AnalyticsView: React.FC = () => {
                   type="monotone"
                   dataKey="income"
                   name={d.earnings}
-                  stroke="#00BAF2"
+                  stroke="#0099D6"
                   strokeWidth={2.4}
                   fill="url(#anIncomeGrad)"
                 />
@@ -387,34 +387,34 @@ export const AnalyticsView: React.FC = () => {
                   type="monotone"
                   dataKey="expense"
                   name={d.expenses}
-                  stroke="#071B35"
+                  stroke="#15263D"
                   strokeWidth={2}
                   fill="url(#anExpGrad)"
                 />
               </AreaChart>
             ) : (
               <BarChart data={flowSeries} margin={{ top: 10, right: 12, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E7ECF2" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DFE7F1" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11, fill: "#667085" }}
+                  tick={{ fontSize: 11, fill: "#607188" }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: "#667085" }}
+                  tick={{ fontSize: 11, fill: "#607188" }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v) => `₹${v}`}
                 />
                 <Tooltip
                   formatter={(val) => formatINR(Number(val ?? 0))}
-                  contentStyle={darkTooltipStyle}
-                  itemStyle={{ color: "#F8FAFC" }}
-                  labelStyle={{ color: "#94A3B8" }}
+                  contentStyle={chartTooltipStyle}
+                  itemStyle={{ color: "#15263D" }}
+                  labelStyle={{ color: "#607188" }}
                 />
-                <Bar dataKey="income" name={d.earnings} fill="#00BAF2" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="expense" name={d.expenses} fill="#071B35" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="income" name={d.earnings} fill="#0099D6" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="expense" name={d.expenses} fill="#15263D" radius={[6, 6, 0, 0]} />
               </BarChart>
             )}
           </ResponsiveContainer>
@@ -423,11 +423,11 @@ export const AnalyticsView: React.FC = () => {
         {/* Platform-Wise Split with Proportional Share Bars */}
         <div className="lg:col-span-5 ks-card p-6 flex flex-col justify-between">
           <div>
-            <h3 className="font-display font-bold text-base text-[#071B35] mb-1">
+            <h3 className="font-display font-bold text-base text-[#15263D] mb-1">
               {m.platformWise} ({windowDays}
               {language === "en" ? "D" : language === "hi" ? " दिन" : " दि"})
             </h3>
-            <p className="text-xs text-[#667085] mb-5">
+            <p className="text-xs text-[#607188] mb-5">
               {language === "hi"
                 ? "किस ऐप से आपकी मुख्य कमाई हो रही है"
                 : language === "mr"
@@ -437,7 +437,7 @@ export const AnalyticsView: React.FC = () => {
 
             <div className="space-y-4">
               {platformEarnings.map((p, idx) => {
-                const barColors = ["#00BAF2", "#14B8A6", "#2563EB", "#F59E0B"];
+                const barColors = ["#0099D6", "#14B8A6", "#2563EB", "#D97706"];
                 const barColor = barColors[idx % barColors.length];
                 return (
                   <div key={p.platform} className="space-y-1.5">
@@ -447,19 +447,19 @@ export const AnalyticsView: React.FC = () => {
                           className="w-2.5 h-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: barColor }}
                         />
-                        <span className="font-semibold text-[#071B35] truncate">{p.platform}</span>
-                        <span className="text-[11px] text-[#667085] tabular-nums">
+                        <span className="font-semibold text-[#15263D] truncate">{p.platform}</span>
+                        <span className="text-[11px] text-[#607188] tabular-nums">
                           · {p.shifts} {d.shiftsSuffix}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums">
-                        <span className="text-[11px] font-semibold text-[#667085]">
+                        <span className="text-[11px] font-semibold text-[#607188]">
                           {p.sharePct}%
                         </span>
-                        <span className="font-bold text-[#071B35]">{formatINR(p.earnings)}</span>
+                        <span className="font-bold text-[#15263D]">{formatINR(p.earnings)}</span>
                       </div>
                     </div>
-                    <div className="h-2.5 rounded-full bg-[#F5F7FB] border border-[#E7ECF2] overflow-hidden">
+                    <div className="h-2.5 rounded-full bg-[#EEF3F8] border border-[#DFE7F1] overflow-hidden">
                       <motion.div
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: Math.max(0.04, p.sharePct / 100) }}
@@ -474,9 +474,9 @@ export const AnalyticsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-[#E7ECF2] flex items-center justify-between text-xs text-[#667085]">
+          <div className="mt-6 pt-4 border-t border-[#DFE7F1] flex items-center justify-between text-xs text-[#607188]">
             <span>{d.earnings}</span>
-            <span className="font-mono font-bold text-[#071B35] tabular-nums">
+            <span className="font-mono font-bold text-[#15263D] tabular-nums">
               {formatINR(periodMetrics.totalEarnings)}
             </span>
           </div>
@@ -486,10 +486,10 @@ export const AnalyticsView: React.FC = () => {
       {/* Row 2: Expense Category Breakdown + Cumulative Savings Progression */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-5 ks-card p-6">
-          <h3 className="font-display font-bold text-base text-[#071B35] mb-1">
+          <h3 className="font-display font-bold text-base text-[#15263D] mb-1">
             {m.expenseBreakdown}
           </h3>
-          <p className="text-xs text-[#667085] mb-4">
+          <p className="text-xs text-[#607188] mb-4">
             {language === "hi"
               ? "ईंधन, EMI, किराये और खाने पर खर्च का ब्यौरा"
               : language === "mr"
@@ -514,16 +514,16 @@ export const AnalyticsView: React.FC = () => {
                   </Pie>
                   <Tooltip
                     formatter={(val) => formatINR(Number(val ?? 0))}
-                    contentStyle={darkTooltipStyle}
-                    itemStyle={{ color: "#F8FAFC" }}
+                    contentStyle={chartTooltipStyle}
+                    itemStyle={{ color: "#15263D" }}
                   />
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-[10px] font-medium text-[#667085] uppercase tracking-wider">
+                <span className="text-[10px] font-medium text-[#607188] uppercase tracking-wider">
                   {d.expenses}
                 </span>
-                <span className="font-mono text-xs font-bold text-[#071B35] tabular-nums mt-0.5">
+                <span className="font-mono text-xs font-bold text-[#15263D] tabular-nums mt-0.5">
                   {formatINR(totalCategoryExpenses)}
                 </span>
               </div>
@@ -537,11 +537,11 @@ export const AnalyticsView: React.FC = () => {
                       className="w-2.5 h-2.5 rounded-xs shrink-0"
                       style={{ backgroundColor: item.color }}
                     />
-                    <span className="truncate text-[#667085]">{item.name}</span>
+                    <span className="truncate text-[#607188]">{item.name}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums">
-                    <span className="text-[11px] text-[#667085]">{item.sharePct}%</span>
-                    <span className="font-semibold text-[#071B35]">{formatINR(item.value)}</span>
+                    <span className="text-[11px] text-[#607188]">{item.sharePct}%</span>
+                    <span className="font-semibold text-[#15263D]">{formatINR(item.value)}</span>
                   </div>
                 </div>
               ))}
@@ -552,10 +552,10 @@ export const AnalyticsView: React.FC = () => {
         <div className="lg:col-span-7 ks-card p-6">
           <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
             <div>
-              <h3 className="font-display font-bold text-base text-[#071B35] mb-1">
+              <h3 className="font-display font-bold text-base text-[#15263D] mb-1">
                 {m.savingsProgression}
               </h3>
-              <p className="text-xs text-[#667085]">
+              <p className="text-xs text-[#607188]">
                 {language === "hi"
                   ? "संचित शुद्ध अधिशेष और आपातकालीन वॉल्ट में जमा राशि की प्रगति"
                   : language === "mr"
@@ -564,7 +564,7 @@ export const AnalyticsView: React.FC = () => {
               </p>
             </div>
             <div className="flex items-center gap-3 text-[11px] font-medium">
-              <span className="inline-flex items-center gap-1.5 text-[#071B35]">
+              <span className="inline-flex items-center gap-1.5 text-[#15263D]">
                 <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
                 {d.surplus}
               </span>
@@ -582,32 +582,32 @@ export const AnalyticsView: React.FC = () => {
             >
               <defs>
                 <linearGradient id="anSurplusGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2563EB" stopOpacity={0.28} />
+                  <stop offset="5%" stopColor="#2563EB" stopOpacity={0.24} />
                   <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="anVaultGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#14B8A6" stopOpacity={0.32} />
+                  <stop offset="5%" stopColor="#14B8A6" stopOpacity={0.26} />
                   <stop offset="95%" stopColor="#14B8A6" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E7ECF2" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#DFE7F1" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11, fill: "#667085" }}
+                tick={{ fontSize: 11, fill: "#607188" }}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
-                tick={{ fontSize: 11, fill: "#667085" }}
+                tick={{ fontSize: 11, fill: "#607188" }}
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(v) => `₹${Math.round(v / 1000)}k`}
               />
               <Tooltip
                 formatter={(val) => formatINR(Number(val ?? 0))}
-                contentStyle={darkTooltipStyle}
-                itemStyle={{ color: "#F8FAFC" }}
-                labelStyle={{ color: "#94A3B8" }}
+                contentStyle={chartTooltipStyle}
+                itemStyle={{ color: "#15263D" }}
+                labelStyle={{ color: "#607188" }}
               />
               <Area
                 type="monotone"

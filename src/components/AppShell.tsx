@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
@@ -61,7 +61,7 @@ export const WorkerAvatar: React.FC<{
   if (!avatarUrl || imgFailed) {
     return (
       <div
-        className={`${sizeClass} rounded-full bg-[#071B35] text-white font-semibold text-xs flex items-center justify-center shrink-0`}
+        className={`${sizeClass} rounded-full bg-[#15263D] text-white font-semibold text-xs flex items-center justify-center shrink-0`}
         aria-label={name}
       >
         {initials}
@@ -75,7 +75,7 @@ export const WorkerAvatar: React.FC<{
       alt={name}
       referrerPolicy="no-referrer"
       onError={() => setImgFailed(true)}
-      className={`${sizeClass} rounded-full object-cover border border-[#E7ECF2] shrink-0`}
+      className={`${sizeClass} rounded-full object-cover border border-[#DFE7F1] shrink-0`}
     />
   );
 };
@@ -292,7 +292,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   ) => (
     <div>
       {!sidebarCollapsed && (
-        <div className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        <div className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#8A99AD]">
           {title}
         </div>
       )}
@@ -309,17 +309,23 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               className={`relative w-full flex items-center ${
                 sidebarCollapsed ? "justify-center px-2" : "gap-3 px-3"
               } py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap z-10 cursor-pointer ${
-                active ? "text-white" : "text-slate-300 hover:text-white hover:bg-white/5"
+                active
+                  ? "text-[#15263D] font-semibold"
+                  : "text-[#607188] hover:text-[#15263D] hover:bg-[#F8FAFD]"
               }`}
             >
               {active && (
                 <motion.span
                   layoutId="sidebar-active-pill"
                   transition={SPRING_SNAPPY}
-                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#2563EB]/35 to-[#00BAF2]/25 border border-[#00BAF2]/35 -z-10"
+                  className="absolute inset-0 rounded-xl bg-[#EEF3F8] border border-[#D3DFEE] -z-10"
                 />
               )}
-              <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#00BAF2]" : ""}`} />
+              <Icon
+                className={`w-4 h-4 shrink-0 ${
+                  active ? "text-[#2563EB]" : "text-[#607188]"
+                }`}
+              />
               {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
             </button>
           );
@@ -329,16 +335,16 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F5F7FB] text-[#101828]">
-      {/* Desktop Left Sidebar */}
+    <div className="min-h-screen flex bg-[#F5F8FC] text-[#15263D]">
+      {/* Desktop Light Editorial Sidebar */}
       <aside
-        className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-[#071B35] text-slate-100 border-r border-[#102844] z-30 transition-all duration-200 ${
+        className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white text-[#15263D] border-r border-[#DFE7F1] z-30 transition-all duration-200 ${
           sidebarCollapsed ? "lg:w-20" : "lg:w-64"
         }`}
       >
         {/* Brand Block */}
         <div
-          className={`h-16 flex items-center border-b border-white/10 ${
+          className={`h-16 flex items-center border-b border-[#DFE7F1] ${
             sidebarCollapsed ? "justify-center px-2" : "justify-between px-4"
           }`}
         >
@@ -348,13 +354,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             className="text-left cursor-pointer"
             title={s.returnLanding}
           >
-            <BrandMark variant="dark" compact={sidebarCollapsed} subtitle={copy.tagline} />
+            <BrandMark variant="light" compact={sidebarCollapsed} subtitle={copy.tagline} />
           </button>
           {!sidebarCollapsed && (
             <button
               type="button"
               onClick={() => setSidebarCollapsed(true)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[#607188] hover:text-[#15263D] hover:bg-[#EEF3F8] transition-colors cursor-pointer"
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
             >
@@ -364,11 +370,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </div>
 
         {sidebarCollapsed && (
-          <div className="pt-3 flex justify-center">
+          <div className="pt-2 flex justify-center">
             <button
               type="button"
               onClick={() => setSidebarCollapsed(false)}
-              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-[#607188] hover:text-[#15263D] hover:bg-[#EEF3F8] transition-colors cursor-pointer"
               aria-label="Expand sidebar"
               title="Expand sidebar"
             >
@@ -384,12 +390,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </nav>
 
         {/* Sidebar Footer: Worker Card + Back to Landing + Reset */}
-        <div className="p-3 border-t border-white/10 space-y-2">
+        <div className="p-3 border-t border-[#DFE7F1] space-y-2 bg-[#F8FAFD]/60">
           <button
             type="button"
             onClick={() => handleNavigate("onboarding")}
             title={sidebarCollapsed ? activeProfile.name : undefined}
-            className={`w-full p-2 rounded-xl bg-white/6 hover:bg-white/10 border border-white/8 transition-colors flex items-center ${
+            className={`w-full p-2 rounded-xl bg-white hover:bg-[#EEF3F8] border border-[#DFE7F1] transition-colors flex items-center ${
               sidebarCollapsed ? "justify-center" : "gap-2.5 text-left"
             } cursor-pointer`}
           >
@@ -401,16 +407,16 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             {!sidebarCollapsed && (
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1.5">
-                  <span className="text-xs font-semibold text-white truncate">
+                  <span className="text-xs font-semibold text-[#15263D] truncate">
                     {activeProfile.name}
                   </span>
                   {activeScoreSummary.status === "ready" && (
-                    <span className="font-mono text-[10px] font-bold text-[#00BAF2] tabular-nums shrink-0">
+                    <span className="font-mono text-[10px] font-bold text-[#2563EB] tabular-nums shrink-0">
                       {activeScoreSummary.totalScore}
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] text-slate-400 truncate">
+                <div className="text-[11px] text-[#607188] truncate">
                   {activeProfile.city} · {getOccupationLabel(activeProfile.occupation, language)}
                 </div>
               </div>
@@ -422,7 +428,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               <button
                 type="button"
                 onClick={exitToLanding}
-                className="flex items-center justify-center gap-1 px-2 py-2 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white hover:bg-white/8 transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-1 px-2 py-2 rounded-lg text-[11px] font-medium text-[#607188] hover:text-[#15263D] hover:bg-[#EEF3F8] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3 h-3" aria-hidden="true" />
                 <span>{s.home}</span>
@@ -433,7 +439,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   resetAllDemoData();
                   showToast(s.resetToast);
                 }}
-                className="flex items-center justify-center gap-1 px-2 py-2 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white hover:bg-white/8 transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-1 px-2 py-2 rounded-lg text-[11px] font-medium text-[#607188] hover:text-[#15263D] hover:bg-[#EEF3F8] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
                 <span>{s.reset}</span>
@@ -450,13 +456,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         }`}
       >
         {/* Top Header */}
-        <header className="sticky top-0 z-20 h-14 lg:h-16 bg-white/95 backdrop-blur-md border-b border-[#E7ECF2] px-4 lg:px-8 flex items-center justify-between gap-3 no-print">
+        <header className="sticky top-0 z-20 h-14 lg:h-16 bg-white/95 backdrop-blur-md border-b border-[#DFE7F1] px-4 lg:px-8 flex items-center justify-between gap-3 no-print">
           {/* Left: Mobile Brand + Current Page Title */}
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center text-[#071B35] active:scale-95 transition-transform"
+              className="lg:hidden min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center text-[#15263D] active:scale-95 transition-transform"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
@@ -467,17 +473,17 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 <button
                   type="button"
                   onClick={exitToLanding}
-                  className="lg:hidden font-display font-bold text-sm text-[#071B35] whitespace-nowrap"
+                  className="lg:hidden font-display font-bold text-sm text-[#15263D] whitespace-nowrap"
                 >
                   KaamSaathi
                 </button>
-                <span className="lg:hidden text-slate-300" aria-hidden="true">
+                <span className="lg:hidden text-[#8A99AD]" aria-hidden="true">
                   /
                 </span>
-                <span className="hidden lg:inline text-xs font-medium text-[#667085] whitespace-nowrap">
+                <span className="hidden lg:inline text-xs font-medium text-[#607188] whitespace-nowrap">
                   {currentGroup}
                 </span>
-                <span className="hidden lg:inline text-slate-300 text-xs" aria-hidden="true">
+                <span className="hidden lg:inline text-[#DFE7F1] text-xs" aria-hidden="true">
                   /
                 </span>
                 <AnimatePresence mode="wait" initial={false}>
@@ -487,18 +493,19 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.15, ease: EASE_OUT_EXPO }}
-                    className="font-display font-bold text-sm lg:text-base text-[#071B35] truncate"
+                    className="font-display font-bold text-sm lg:text-base text-[#15263D] truncate"
                   >
                     {currentTitle}
                   </motion.h1>
                 </AnimatePresence>
               </div>
-              <p className="hidden lg:block text-[11px] text-[#667085] truncate">{copy.tagline}</p>
+              <p className="hidden lg:block text-[11px] text-[#607188] truncate">{copy.tagline}</p>
             </div>
           </div>
 
           {/* Right: Language + Notifications + Help + Profile Switcher */}
           <div className="flex items-center gap-2 shrink-0">
+
             <SegmentedControl<Language>
               layoutId="header-lang-pill"
               value={language}
@@ -520,13 +527,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   setNotificationsRead(true);
                   setProfileMenuOpen(false);
                 }}
-                className="relative w-10 h-10 rounded-xl border border-[#E7ECF2] bg-white hover:bg-[#F5F7FB] flex items-center justify-center text-[#071B35] transition-colors cursor-pointer"
+                className="relative w-10 h-10 rounded-xl border border-[#DFE7F1] bg-white hover:bg-[#F8FAFD] flex items-center justify-center text-[#15263D] transition-colors cursor-pointer"
                 aria-label={s.liveAlertsTitle}
                 aria-expanded={notificationsOpen}
               >
                 <Bell className="w-4 h-4" aria-hidden="true" />
                 {!notificationsRead && (
-                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#00BAF2]" />
+                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#0099D6]" />
                 )}
               </button>
 
@@ -542,13 +549,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                       initial="initial"
                       animate="animate"
                       exit="exit"
-                      className="absolute right-0 mt-2 w-80 max-w-[90vw] origin-top-right bg-white border border-[#E7ECF2] rounded-2xl shadow-xl z-40 p-3 space-y-2"
+                      className="absolute right-0 mt-2 w-80 max-w-[90vw] origin-top-right bg-white border border-[#DFE7F1] rounded-2xl shadow-xl z-40 p-3 space-y-2"
                     >
-                      <div className="flex items-center justify-between px-1 pb-1 border-b border-[#E7ECF2]">
-                        <span className="font-display text-xs font-bold uppercase tracking-wider text-[#071B35]">
+                      <div className="flex items-center justify-between px-1 pb-1 border-b border-[#DFE7F1]">
+                        <span className="font-display text-xs font-bold uppercase tracking-wider text-[#15263D]">
                           {s.liveAlertsTitle}
                         </span>
-                        <span className="text-[11px] text-[#667085]">
+                        <span className="text-[11px] text-[#607188]">
                           {activeProfile.name.split(" ")[0]}
                         </span>
                       </div>
@@ -561,18 +568,18 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                             setNotificationsOpen(false);
                             handleNavigate(n.route);
                           }}
-                          className="w-full text-left p-2.5 rounded-xl hover:bg-[#F5F7FB] transition-colors flex items-start gap-2.5 cursor-pointer"
+                          className="w-full text-left p-2.5 rounded-xl hover:bg-[#F8FAFD] transition-colors flex items-start gap-2.5 cursor-pointer"
                         >
                           {n.tone === "warning" ? (
-                            <AlertTriangle className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
+                            <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
                           ) : n.tone === "positive" ? (
                             <Sparkles className="w-4 h-4 text-[#14B8A6] shrink-0 mt-0.5" />
                           ) : (
                             <Activity className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
                           )}
                           <div className="min-w-0">
-                            <p className="text-xs font-semibold text-[#071B35]">{n.title}</p>
-                            <p className="text-[11px] text-[#667085] mt-0.5 leading-relaxed">
+                            <p className="text-xs font-semibold text-[#15263D]">{n.title}</p>
+                            <p className="text-[11px] text-[#607188] mt-0.5 leading-relaxed">
                               {n.detail}
                             </p>
                           </div>
@@ -588,7 +595,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <button
               type="button"
               onClick={() => setHelpOpen(true)}
-              className="hidden sm:flex w-10 h-10 rounded-xl border border-[#E7ECF2] bg-white hover:bg-[#F5F7FB] items-center justify-center text-[#071B35] transition-colors cursor-pointer"
+              className="hidden sm:flex w-10 h-10 rounded-xl border border-[#DFE7F1] bg-white hover:bg-[#F8FAFD] items-center justify-center text-[#15263D] transition-colors cursor-pointer"
               aria-label={s.helpTitle}
               title={s.helpTitle}
             >
@@ -605,18 +612,18 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 }}
                 aria-label={s.switchWorkerTitle}
                 aria-expanded={profileMenuOpen}
-                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl border border-[#E7ECF2] bg-white hover:bg-[#F5F7FB] transition-colors min-h-[40px] cursor-pointer"
+                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl border border-[#DFE7F1] bg-white hover:bg-[#F8FAFD] transition-colors min-h-[40px] cursor-pointer"
               >
                 <WorkerAvatar
                   name={activeProfile.name}
                   avatarUrl={activeProfile.avatarUrl}
                   sizeClass="w-7 h-7"
                 />
-                <span className="hidden sm:inline text-xs font-semibold text-[#071B35] max-w-[110px] truncate">
+                <span className="hidden sm:inline text-xs font-semibold text-[#15263D] max-w-[110px] truncate">
                   {activeProfile.name.split(" ")[0]}
                 </span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#667085] transition-transform duration-200 ${
+                  className={`w-3.5 h-3.5 text-[#607188] transition-transform duration-200 ${
                     profileMenuOpen ? "rotate-180" : ""
                   }`}
                   aria-hidden="true"
@@ -635,9 +642,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                       initial="initial"
                       animate="animate"
                       exit="exit"
-                      className="absolute right-0 mt-2 w-72 origin-top-right bg-white border border-[#E7ECF2] rounded-2xl shadow-xl z-40 p-2"
+                      className="absolute right-0 mt-2 w-72 origin-top-right bg-white border border-[#DFE7F1] rounded-2xl shadow-xl z-40 p-2"
                     >
-                      <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+                      <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#607188]">
                         {s.switchWorkerTitle}
                       </div>
                       <div className="space-y-1">
@@ -654,7 +661,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                                 showToast(`${s.switchToastPrefix} ${profile.name}`);
                               }}
                               className={`w-full flex items-center gap-2.5 p-2 rounded-xl text-left transition-colors cursor-pointer ${
-                                selected ? "bg-[#00BAF2]/12" : "hover:bg-[#F5F7FB]"
+                                selected ? "bg-[#EEF3F8] border border-[#D3DFEE]" : "hover:bg-[#F8FAFD]"
                               }`}
                             >
                               <WorkerAvatar
@@ -663,10 +670,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                                 sizeClass="w-8 h-8"
                               />
                               <div className="min-w-0 flex-1">
-                                <div className="text-xs font-semibold text-[#071B35] truncate">
+                                <div className="text-xs font-semibold text-[#15263D] truncate">
                                   {profile.name}
                                 </div>
-                                <div className="text-[11px] text-[#667085] truncate">
+                                <div className="text-[11px] text-[#607188] truncate">
                                   {profile.city} · {getOccupationLabel(profile.occupation, language)}
                                 </div>
                               </div>
@@ -679,14 +686,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                           );
                         })}
                       </div>
-                      <div className="mt-2 pt-2 border-t border-[#E7ECF2] space-y-1.5">
+                      <div className="mt-2 pt-2 border-t border-[#DFE7F1] space-y-1.5">
                         <button
                           type="button"
                           onClick={() => {
                             setProfileMenuOpen(false);
                             handleNavigate("onboarding");
                           }}
-                          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-[#071B35] hover:bg-[#102844] transition-colors cursor-pointer"
+                          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-[#15263D] hover:bg-[#263E5E] transition-colors cursor-pointer"
                         >
                           <UserPlus className="w-3.5 h-3.5 text-[#00BAF2]" />
                           <span>{s.onboardNewWorker}</span>
@@ -697,7 +704,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                             setProfileMenuOpen(false);
                             exitToLanding();
                           }}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-[#667085] hover:text-[#071B35] hover:bg-[#F5F7FB] transition-colors cursor-pointer"
+                          className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-[#607188] hover:text-[#15263D] hover:bg-[#F8FAFD] transition-colors cursor-pointer"
                         >
                           <ArrowLeft className="w-3.5 h-3.5" />
                           <span>{s.backToLanding}</span>
@@ -717,7 +724,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </main>
 
         {/* Responsible Fintech Footer */}
-        <footer className="hidden lg:flex items-center justify-between px-8 py-4 border-t border-[#E7ECF2] bg-white text-xs text-[#667085] no-print">
+        <footer className="hidden lg:flex items-center justify-between px-8 py-4 border-t border-[#DFE7F1] bg-white text-xs text-[#607188] no-print">
           <span>
             KaamSaathi · {activeProfile.isSyntheticDemo ? s.footerSynthetic : s.footerCustom}
           </span>
@@ -726,7 +733,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-14 bg-white/95 backdrop-blur-md border-t border-[#E7ECF2] grid grid-cols-5 items-center no-print">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-14 bg-white/95 backdrop-blur-md border-t border-[#DFE7F1] grid grid-cols-5 items-center no-print">
         {(
           [
             { id: "dashboard", label: copy.nav.mobileHome, icon: LayoutDashboard },
@@ -748,24 +755,24 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               type="button"
               onClick={() => handleNavigate(tab.id)}
               className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-                active ? "text-[#071B35]" : "text-[#667085]"
+                active ? "text-[#15263D] font-semibold" : "text-[#607188]"
               }`}
             >
               {active && (
                 <motion.span
                   layoutId="mobile-bottom-indicator"
                   transition={SPRING_SNAPPY}
-                  className="absolute top-0 left-3 right-3 h-0.5 bg-[#00BAF2] rounded-b-full"
+                  className="absolute top-0 left-3 right-3 h-0.5 bg-[#2563EB] rounded-b-full"
                 />
               )}
-              <Icon className={`w-5 h-5 ${active ? "text-[#00BAF2]" : "text-[#667085]"}`} />
+              <Icon className={`w-5 h-5 ${active ? "text-[#2563EB]" : "text-[#607188]"}`} />
               <span className="truncate max-w-[64px]">{tab.label}</span>
             </button>
           );
         })}
       </nav>
 
-      {/* Mobile Full Navigation Drawer */}
+      {/* Mobile Full Navigation Drawer (Light Editorial) */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <div className="lg:hidden fixed inset-0 z-50 flex">
@@ -774,7 +781,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 bg-[#071B35]/60 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#15263D]/35 backdrop-blur-xs"
               onClick={() => setMobileMenuOpen(false)}
             />
             <motion.div
@@ -782,14 +789,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-              className="relative w-72 max-w-[85vw] bg-[#071B35] text-white h-full flex flex-col z-10"
+              className="relative w-72 max-w-[85vw] bg-white text-[#15263D] border-r border-[#DFE7F1] h-full flex flex-col z-10 shadow-xl"
             >
-              <div className="px-4 h-16 flex items-center justify-between border-b border-white/10">
-                <BrandMark variant="dark" subtitle={copy.tagline} />
+              <div className="px-4 h-16 flex items-center justify-between border-b border-[#DFE7F1]">
+                <BrandMark variant="light" subtitle={copy.tagline} />
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-300"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#607188]"
                   aria-label="Close menu"
                 >
                   <X className="w-5 h-5" />
@@ -805,23 +812,25 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                       type="button"
                       onClick={() => handleNavigate(item.id)}
                       className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                        active ? "bg-[#00BAF2]/15 text-[#00BAF2]" : "text-slate-200 hover:bg-white/5"
+                        active
+                          ? "bg-[#EEF3F8] border border-[#D3DFEE] text-[#15263D] font-semibold"
+                          : "text-[#607188] hover:bg-[#F8FAFD] hover:text-[#15263D]"
                       }`}
                     >
-                      <Icon className="w-4 h-4 shrink-0" />
+                      <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#2563EB]" : ""}`} />
                       <span>{item.label}</span>
                     </button>
                   );
                 })}
               </div>
-              <div className="p-3 border-t border-white/10 space-y-2">
+              <div className="p-3 border-t border-[#DFE7F1] bg-[#F8FAFD] space-y-2">
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     exitToLanding();
                   }}
-                  className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl text-xs text-slate-200 bg-white/8"
+                  className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl text-xs font-medium text-[#15263D] bg-white border border-[#DFE7F1]"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>{s.returnLanding}</span>
@@ -833,7 +842,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                     setMobileMenuOpen(false);
                     showToast(s.resetToast);
                   }}
-                  className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl text-xs text-slate-300 bg-white/5"
+                  className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl text-xs text-[#607188] bg-white border border-[#DFE7F1]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{s.resetDemoState}</span>
@@ -848,7 +857,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       <AnimatePresence>
         {helpOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071B35]/60 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#15263D]/35 backdrop-blur-xs"
             onClick={() => setHelpOpen(false)}
           >
             <motion.div
@@ -861,30 +870,30 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#071B35]">{s.helpTitle}</h3>
-                  <p className="text-xs text-[#667085] mt-0.5">{s.helpSubtitle}</p>
+                  <h3 className="font-display text-lg font-bold text-[#15263D]">{s.helpTitle}</h3>
+                  <p className="text-xs text-[#607188] mt-0.5">{s.helpSubtitle}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setHelpOpen(false)}
                   aria-label="Close methodology dialog"
-                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#667085] hover:bg-[#F5F7FB] cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#607188] hover:bg-[#F8FAFD] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="space-y-3 text-xs text-[#667085] leading-relaxed">
-                <div className="p-3.5 rounded-xl bg-[#F5F7FB] border border-[#E7ECF2]">
-                  <p className="font-semibold text-[#071B35]">{s.helpSafeTitle}</p>
+              <div className="space-y-3 text-xs text-[#607188] leading-relaxed">
+                <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#DFE7F1]">
+                  <p className="font-semibold text-[#15263D]">{s.helpSafeTitle}</p>
                   <p className="mt-1">{s.helpSafeDesc}</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#F5F7FB] border border-[#E7ECF2]">
-                  <p className="font-semibold text-[#071B35]">{s.helpScoreTitle}</p>
+                <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#DFE7F1]">
+                  <p className="font-semibold text-[#15263D]">{s.helpScoreTitle}</p>
                   <p className="mt-1">{s.helpScoreDesc}</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#F5F7FB] border border-[#E7ECF2]">
-                  <p className="font-semibold text-[#071B35]">{s.helpSimTitle}</p>
+                <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#DFE7F1]">
+                  <p className="font-semibold text-[#15263D]">{s.helpSimTitle}</p>
                   <p className="mt-1">{s.helpSimDesc}</p>
                 </div>
               </div>
@@ -903,7 +912,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-20 lg:bottom-6 right-4 lg:right-8 z-50 px-4 py-2.5 rounded-xl bg-[#071B35] text-white text-xs font-semibold shadow-lg border border-white/10"
+            className="fixed bottom-20 lg:bottom-6 right-4 lg:right-8 z-50 px-4 py-2.5 rounded-xl bg-[#15263D] text-white text-xs font-semibold shadow-lg border border-[#DFE7F1]/20"
           >
             {toastMsg}
           </motion.div>

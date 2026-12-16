@@ -1,6 +1,6 @@
 import * as XLSX from "xlsx";
 import zlib from "node:zlib";
-import { extractPdfWithGemini, generateAiText } from "./aiProviders.ts";
+import { generateAiText } from "./aiProviders.ts";
 
 export interface ExtractedStatementRow {
   id: string;
@@ -356,53 +356,13 @@ export async function parseUploadedStatement(params: {
   }
 
   if (ext === "pdf" || params.mimeType === "application/pdf") {
-    // Try Gemini multimodal PDF extraction first if GEMINI_API_KEY is available
-    if (process.env.GEMINI_API_KEY?.trim()) {
-      try {
-        const aiResult = await extractPdfWithGemini({
-          base64Pdf: params.base64Data,
-          fileName: params.fileName,
-        });
-        const rows: ExtractedStatementRow[] = (aiResult.transactions || [])
-          .filter((t) => t.amount > 0 && normalizeDateString(t.date))
-          .map((t, idx) => {
-            const normDate = normalizeDateString(t.date)!;
-            const type: "credit" | "debit" = t.type === "debit" ? "debit" : "credit";
-            const fp = buildFingerprint(normDate, t.amount, type, t.description);
-            return {
-              id: `ai_pdf_${Date.now()}_${idx}`,
-              date: normDate,
-              amount: Math.round(Math.abs(t.amount)),
-              type,
-              platform: t.platform || inferPlatform(t.description),
-              category: normalizeCategory(t.category, type, t.description),
-              description: (t.description || "PDF entry").slice(0, 140),
-              confidence: Math.max(50, Math.min(99, Math.round(t.confidence || 85))),
-              fingerprint: fp,
-              isDuplicate: existingSet.has(fp),
-            };
-          });
-
-        if (rows.length > 0) {
-          return {
-            rows,
-            summary: aiResult.summary || `Extracted ${rows.length} transactions from PDF.`,
-            parserMethod: "Multimodal AI PDF Extraction",
-          };
-        }
-      } catch {
-        // Fall through to deterministic PDF stream extraction
-      }
-    }
-
     const rawText = extractRawTextFromPdfBuffer(buffer);
     if (rawText.length > 20) {
-      // Try configured text AI provider if available, else regex line parser
-      if (process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY) {
+      // Use Groq API when GROQ_API_KEY is configured, else deterministic line parser
+      if (process.env.GROQ_API_KEY?.trim()) {
         try {
           const aiJson = await generateAiText({
-            provider: "auto",
-            enableFallback: true,
+            provider: "groq",
             systemInstruction:
               "Extract gig payout and expense transactions from PDF text. Return valid JSON: {\"summary\": string, \"transactions\": [{\"date\":\"YYYY-MM-DD\",\"amount\":number,\"type\":\"credit\"|\"debit\",\"platform\":string,\"category\":string,\"description\":string,\"confidence\":number}]}.",
             messages: [{ role: "user", content: rawText.slice(0, 12000) }],
@@ -454,7 +414,7 @@ export async function parseUploadedStatement(params: {
     return {
       rows: [],
       summary:
-        "This PDF appears to be scanned or image-only without an active multimodal AI key. Add transactions using Manual Entry or upload a CSV/XLSX payout sheet.",
+        "This PDF appears to be scanned or image-only without selectable text. Add transactions using Manual Entry or upload a CSV/XLSX payout sheet.",
       parserMethod: "PDF Inspection",
     };
   }

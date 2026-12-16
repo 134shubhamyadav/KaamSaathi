@@ -6,7 +6,7 @@ import { createServer as createViteServer } from "vite";
 import {
   generateAiText,
   getProviderCatalog,
-  streamGeminiChat,
+  streamGroqChat,
   type AiProviderId,
   type ChatTurn,
 } from "./server/aiProviders.ts";
@@ -173,12 +173,10 @@ Provide exactly 3 insights.`;
   }
 });
 
-// Multilingual AI Chat (Supports SSE streaming when Gemini is active, or JSON response across providers)
+// Multilingual AI Chat (Supports SSE streaming via Groq API, or JSON response)
 app.post("/api/ai/chat", async (req, res) => {
   const {
-    provider = "auto",
     model,
-    enableFallback = true,
     language = "en",
     messages,
     financialContext,
@@ -222,21 +220,28 @@ Worker Verified Context:
 ${JSON.stringify(financialContext ?? {}, null, 2)}`;
 
   const catalog = getProviderCatalog();
-  const canStreamGemini =
-    stream &&
-    (provider === "gemini" || (provider === "auto" && catalog.find((p) => p.id === "gemini")?.available));
+  const groqConfig = catalog.find((p) => p.id === "groq");
+  const chosenModel =
+    model && groqConfig?.models.includes(model)
+      ? model
+      : groqConfig?.defaultModel ?? "llama-3.3-70b-versatile";
 
-  if (canStreamGemini && catalog.find((p) => p.id === "gemini")?.available) {
+  if (!groqConfig?.available) {
+    res.status(502).json({
+      error: "GROQ_API_KEY is not configured on the server. Add GROQ_API_KEY in Secrets.",
+      providers: catalog,
+    });
+    return;
+  }
+
+  if (stream) {
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");
 
-    const chosenModel =
-      model && provider === "gemini" ? model : catalog.find((p) => p.id === "gemini")!.defaultModel;
-
     try {
-      res.write(`data: ${JSON.stringify({ type: "meta", providerUsed: "gemini", modelUsed: chosenModel })}\n\n`);
-      await streamGeminiChat({
+      res.write(`data: ${JSON.stringify({ type: "meta", providerUsed: "groq", modelUsed: chosenModel })}\n\n`);
+      await streamGroqChat({
         model: chosenModel,
         systemInstruction,
         messages: sanitizedMessages,
@@ -248,39 +253,17 @@ ${JSON.stringify(financialContext ?? {}, null, 2)}`;
       res.end();
       return;
     } catch (err) {
-      if (!enableFallback) {
-        const msg = err instanceof Error ? err.message : "Streaming error";
-        res.write(`data: ${JSON.stringify({ type: "error", error: msg })}\n\n`);
-        res.end();
-        return;
-      }
-      // Fall back to non-streaming provider if Gemini stream fails and fallback is enabled
-      try {
-        const fallbackResult = await generateAiText({
-          provider: "auto",
-          enableFallback: true,
-          systemInstruction,
-          messages: sanitizedMessages,
-        });
-        res.write(`data: ${JSON.stringify({ type: "meta", providerUsed: fallbackResult.providerUsed, modelUsed: fallbackResult.modelUsed })}\n\n`);
-        res.write(`data: ${JSON.stringify({ type: "delta", text: fallbackResult.text })}\n\n`);
-        res.write(`data: ${JSON.stringify({ type: "done" })}\n\n`);
-        res.end();
-        return;
-      } catch (fallbackErr) {
-        const msg = fallbackErr instanceof Error ? fallbackErr.message : "AI service unavailable";
-        res.write(`data: ${JSON.stringify({ type: "error", error: msg })}\n\n`);
-        res.end();
-        return;
-      }
+      const msg = err instanceof Error ? err.message : "Groq streaming error";
+      res.write(`data: ${JSON.stringify({ type: "error", error: msg })}\n\n`);
+      res.end();
+      return;
     }
   }
 
   try {
     const result = await generateAiText({
-      provider,
-      model,
-      enableFallback,
+      provider: "groq",
+      model: chosenModel,
       systemInstruction,
       messages: sanitizedMessages,
     });

@@ -55,14 +55,14 @@ export const ForecastView: React.FC = () => {
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-extrabold text-[#071B35] tracking-tight">
+          <h2 className="font-display text-2xl font-extrabold text-[#15263D] tracking-tight">
             {m.forecastTitle}
           </h2>
-          <p className="text-xs text-[#667085] mt-1">{m.forecastSub}</p>
+          <p className="text-xs text-[#607188] mt-1">{m.forecastSub}</p>
         </div>
-        <div className="text-xs font-medium text-[#667085] bg-white border border-[#E7ECF2] rounded-xl px-4 py-2.5 self-start sm:self-auto">
+        <div className="text-xs font-medium text-[#607188] bg-white border border-[#DFE7F1] rounded-xl px-4 py-2.5 self-start sm:self-auto">
           {UI_COPY[language].dashboard.confidenceLabel}{" "}
-          <span className="font-semibold text-[#071B35]">
+          <span className="font-semibold text-[#15263D]">
             {getConfidenceLabel(forecast.confidence, language)}
           </span>
         </div>
@@ -71,13 +71,13 @@ export const ForecastView: React.FC = () => {
       {/* Interactive Scenario Controls */}
       <div className="ks-card p-6">
         <div className="flex items-center gap-2 mb-4">
-          <SlidersHorizontal className="w-4 h-4 text-[#00BAF2]" />
-          <h3 className="font-display font-bold text-sm text-[#071B35]">{m.scenarioTitle}</h3>
+          <SlidersHorizontal className="w-4 h-4 text-[#2563EB]" />
+          <h3 className="font-display font-bold text-sm text-[#15263D]">{m.scenarioTitle}</h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
-            <div className="flex justify-between text-xs font-medium text-[#101828] mb-2">
+            <div className="flex justify-between text-xs font-medium text-[#15263D] mb-2">
               <span>{m.plannedWorkDays}</span>
               <span className="font-mono font-bold text-[#2563EB] tabular-nums">
                 {expectedWorkDays} / 7 {language === "en" ? "days" : language === "hi" ? "दिन" : "दिवस"}
@@ -89,9 +89,9 @@ export const ForecastView: React.FC = () => {
               max={7}
               value={expectedWorkDays}
               onChange={(e) => setExpectedWorkDays(Number(e.target.value))}
-              className="w-full accent-[#071B35] cursor-pointer"
+              className="w-full accent-[#2563EB] cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] text-[#667085] mt-1">
+            <div className="flex justify-between text-[11px] text-[#607188] mt-1">
               <span>
                 {language === "hi" ? "1 दिन (आराम)" : language === "mr" ? "1 दिवस (विश्रांती)" : "1 day (Rest)"}
               </span>
@@ -102,7 +102,7 @@ export const ForecastView: React.FC = () => {
           </div>
 
           <div>
-            <div className="text-xs font-medium text-[#101828] mb-2">{m.demandCondition}</div>
+            <div className="text-xs font-medium text-[#15263D] mb-2">{m.demandCondition}</div>
             <SegmentedControl<number>
               layoutId="forecast-demand-pill"
               value={demandMultiplier}
@@ -117,9 +117,9 @@ export const ForecastView: React.FC = () => {
           </div>
 
           <div>
-            <div className="flex justify-between text-xs font-medium text-[#101828] mb-2">
+            <div className="flex justify-between text-xs font-medium text-[#15263D] mb-2">
               <span>{m.extraExpense}</span>
-              <span className="font-mono font-bold text-[#071B35] tabular-nums">
+              <span className="font-mono font-bold text-[#15263D] tabular-nums">
                 {formatINR(extraPlannedExpense)}
               </span>
             </div>
@@ -130,9 +130,9 @@ export const ForecastView: React.FC = () => {
               step={250}
               value={extraPlannedExpense}
               onChange={(e) => setExtraPlannedExpense(Number(e.target.value))}
-              className="w-full accent-[#071B35] cursor-pointer"
+              className="w-full accent-[#2563EB] cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] text-[#667085] mt-1">
+            <div className="flex justify-between text-[11px] text-[#607188] mt-1">
               <span>₹0</span>
               <span>
                 {language === "hi"
@@ -149,7 +149,7 @@ export const ForecastView: React.FC = () => {
       {/* Shortfall Warning or Healthy Status */}
       {forecast.shortfallDaysCount > 0 ? (
         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-xs text-amber-950">
-          <AlertTriangle className="w-5 h-5 text-[#F59E0B] shrink-0 mt-0.5" />
+          <AlertTriangle className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
           <div>
             <div className="font-semibold text-sm">
               {language === "hi"
@@ -192,22 +192,22 @@ export const ForecastView: React.FC = () => {
       {/* Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="ks-card p-5">
-          <div className="text-xs font-medium text-[#667085]">{m.expected7dEarnings}</div>
-          <div className="mt-1.5 font-mono text-2xl font-bold text-[#071B35] tabular-nums">
+          <div className="text-xs font-medium text-[#607188]">{m.expected7dEarnings}</div>
+          <div className="mt-1.5 font-mono text-2xl font-bold text-[#15263D] tabular-nums">
             <AnimatedNumber value={forecast.totalExpectedEarnings} formatter={(v) => formatINR(v)} />
           </div>
         </div>
         <div className="ks-card p-5">
-          <div className="text-xs font-medium text-[#667085]">{m.expectedOutflow}</div>
-          <div className="mt-1.5 font-mono text-2xl font-bold text-[#071B35] tabular-nums">
+          <div className="text-xs font-medium text-[#607188]">{m.expectedOutflow}</div>
+          <div className="mt-1.5 font-mono text-2xl font-bold text-[#15263D] tabular-nums">
             <AnimatedNumber value={forecast.totalExpectedOutflow} formatter={(v) => formatINR(v)} />
           </div>
         </div>
-        <div className="ks-dark-panel rounded-2xl p-5">
-          <div className="text-xs font-medium text-[#00BAF2]">{m.projectedDay7}</div>
+        <div className="ks-focal-panel rounded-2xl p-5">
+          <div className="text-xs font-medium text-[#2563EB]">{m.projectedDay7}</div>
           <div
             className={`mt-1.5 font-mono text-2xl font-bold tabular-nums ${
-              forecast.projectedEndBalance < 1500 ? "text-[#F59E0B]" : "text-[#14B8A6]"
+              forecast.projectedEndBalance < 1500 ? "text-[#D97706]" : "text-[#0D9488]"
             }`}
           >
             <AnimatedNumber value={forecast.projectedEndBalance} formatter={(v) => formatINR(v)} />
@@ -217,26 +217,26 @@ export const ForecastView: React.FC = () => {
 
       {/* Projected Balance Chart */}
       <div className="ks-card p-6">
-        <h3 className="font-display font-bold text-base text-[#071B35] mb-4">
+        <h3 className="font-display font-bold text-base text-[#15263D] mb-4">
           {m.dailyBalanceChart}
         </h3>
         <ResponsiveContainer width="100%" height={245}>
           <AreaChart data={localizedDays} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
             <defs>
               <linearGradient id="ksBalGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#14B8A6" stopOpacity={0.28} />
+                <stop offset="5%" stopColor="#14B8A6" stopOpacity={0.26} />
                 <stop offset="95%" stopColor="#14B8A6" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E7ECF2" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#DFE7F1" vertical={false} />
             <XAxis
               dataKey="localDayName"
-              tick={{ fontSize: 12, fill: "#667085" }}
+              tick={{ fontSize: 12, fill: "#607188" }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: "#667085" }}
+              tick={{ fontSize: 11, fill: "#607188" }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(v) => `₹${v}`}
@@ -244,18 +244,19 @@ export const ForecastView: React.FC = () => {
             <Tooltip
               formatter={(val) => formatINR(Number(val ?? 0))}
               contentStyle={{
-                backgroundColor: "#071B35",
+                backgroundColor: "#FFFFFF",
                 borderRadius: "12px",
-                border: "1px solid rgba(255,255,255,0.12)",
-                color: "#F8FAFC",
+                border: "1px solid #DFE7F1",
+                color: "#15263D",
+                boxShadow: "0 12px 28px -12px rgba(21,38,61,0.18)",
                 fontSize: "12px",
               }}
-              itemStyle={{ color: "#F8FAFC" }}
-              labelStyle={{ color: "#94A3B8" }}
+              itemStyle={{ color: "#15263D" }}
+              labelStyle={{ color: "#607188" }}
             />
             <ReferenceLine
               y={1500}
-              stroke="#F59E0B"
+              stroke="#D97706"
               strokeDasharray="4 4"
               label={{
                 value:
@@ -273,7 +274,7 @@ export const ForecastView: React.FC = () => {
               type="monotone"
               dataKey="projectedBalance"
               name={m.projectedDay7}
-              stroke="#14B8A6"
+              stroke="#0D9488"
               strokeWidth={2.5}
               fill="url(#ksBalGrad)"
             />
@@ -283,7 +284,7 @@ export const ForecastView: React.FC = () => {
 
       {/* Day-by-Day Table */}
       <div className="ks-card p-6 overflow-x-auto">
-        <h3 className="font-display font-bold text-base text-[#071B35] mb-3">
+        <h3 className="font-display font-bold text-base text-[#15263D] mb-3">
           {language === "hi"
             ? "दिन-वार अनुमान विवरण"
             : language === "mr"
@@ -292,7 +293,7 @@ export const ForecastView: React.FC = () => {
         </h3>
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-[#E7ECF2] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+            <tr className="border-b border-[#DFE7F1] text-[11px] font-semibold uppercase tracking-wider text-[#607188]">
               <th className="py-2.5 pr-4">
                 {language === "hi" ? "दिन" : language === "mr" ? "दिवस" : "Day"}
               </th>
@@ -309,17 +310,17 @@ export const ForecastView: React.FC = () => {
               <th className="py-2.5 text-right">{m.projectedDay7}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E7ECF2]/70">
+          <tbody className="divide-y divide-[#DFE7F1]/70">
             {localizedDays.map((d) => (
               <tr
                 key={d.date}
-                className={d.shortfallRisk ? "bg-amber-50/70" : "hover:bg-[#F5F7FB]/70"}
+                className={d.shortfallRisk ? "bg-amber-50/70" : "hover:bg-[#F8FAFD]"}
               >
-                <td className="py-3 pr-4 font-medium text-[#071B35] whitespace-nowrap">
+                <td className="py-3 pr-4 font-medium text-[#15263D] whitespace-nowrap">
                   {d.localDayName}{" "}
-                  <span className="text-[#667085] font-mono">· {d.date.slice(5)}</span>
+                  <span className="text-[#607188] font-mono">· {d.date.slice(5)}</span>
                 </td>
-                <td className="py-3 pr-4 text-[#667085] whitespace-nowrap">
+                <td className="py-3 pr-4 text-[#607188] whitespace-nowrap">
                   {d.isWorkDay
                     ? language === "hi"
                       ? "सक्रिय शिफ्ट"
@@ -335,17 +336,17 @@ export const ForecastView: React.FC = () => {
                 <td className="py-3 pr-4 text-right font-mono text-[#16A34A] tabular-nums">
                   +{formatINR(d.expectedEarnings)}
                 </td>
-                <td className="py-3 pr-4 text-right font-mono text-[#101828] tabular-nums">
+                <td className="py-3 pr-4 text-right font-mono text-[#15263D] tabular-nums">
                   -{formatINR(d.expectedExpenses)}
                 </td>
-                <td className="py-3 pr-4 text-[#667085] whitespace-nowrap tabular-nums">
+                <td className="py-3 pr-4 text-[#607188] whitespace-nowrap tabular-nums">
                   {d.scheduledObligation > 0
                     ? `${d.obligationLabel} (-${formatINR(d.scheduledObligation)})`
                     : "—"}
                 </td>
                 <td
                   className={`py-3 text-right font-mono font-bold tabular-nums ${
-                    d.shortfallRisk ? "text-[#F59E0B]" : "text-[#071B35]"
+                    d.shortfallRisk ? "text-[#D97706]" : "text-[#15263D]"
                   }`}
                 >
                   {formatINR(d.projectedBalance)}

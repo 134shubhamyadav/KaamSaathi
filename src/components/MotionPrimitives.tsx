@@ -56,7 +56,7 @@ export function SegmentedControl<T extends string | number>({
 }: SegmentedControlProps<T>) {
   return (
     <div
-      className={`inline-flex items-center bg-[#F5F7FB] p-1 rounded-xl border border-[#E7ECF2] ${className}`}
+      className={`inline-flex items-center bg-[#EEF3F8] p-1 rounded-xl border border-[#DFE7F1] ${className}`}
       role="group"
     >
       {options.map((opt) => {
@@ -67,14 +67,14 @@ export function SegmentedControl<T extends string | number>({
             type="button"
             onClick={() => onChange(opt.value)}
             className={`relative px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 z-10 cursor-pointer ${
-              active ? "text-[#071B35]" : "text-[#667085] hover:text-[#101828]"
+              active ? "text-[#15263D]" : "text-[#607188] hover:text-[#15263D]"
             } ${buttonClassName}`}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 bg-white rounded-lg shadow-xs -z-10"
+                className="absolute inset-0 bg-white rounded-lg border border-[#DFE7F1]/70 shadow-xs -z-10"
               />
             )}
             {opt.label}

@@ -19,7 +19,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
         className={`relative flex items-center justify-center w-9 h-9 rounded-xl shrink-0 ${
           isDark
             ? "bg-white/10 border border-white/15"
-            : "bg-[#071B35] border border-[#102844]/20 shadow-xs"
+            : "bg-[#15263D] border border-[#15263D]/15 shadow-xs"
         }`}
       >
         <svg
@@ -45,7 +45,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
           />
           <path
             d="M8 27.5C14.5 29 21.5 29 28 27.5"
-            stroke={isDark ? "rgba(255,255,255,0.45)" : "rgba(0,186,242,0.45)"}
+            stroke={isDark ? "rgba(255,255,255,0.45)" : "rgba(0,186,242,0.5)"}
             strokeWidth="1.8"
             strokeLinecap="round"
           />
@@ -56,16 +56,16 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
           <div className="flex items-baseline gap-1">
             <span
               className={`font-display text-[17px] font-bold tracking-tight ${
-                isDark ? "text-white" : "text-[#071B35]"
+                isDark ? "text-white" : "text-[#15263D]"
               }`}
             >
-              Kaam<span className="text-[#00BAF2]">Saathi</span>
+              Kaam<span className="text-[#0099D6]">Saathi</span>
             </span>
           </div>
           {subtitle && (
             <p
               className={`text-[10.5px] font-medium tracking-wide uppercase ${
-                isDark ? "text-slate-300/80" : "text-[#667085]"
+                isDark ? "text-slate-300/80" : "text-[#607188]"
               }`}
             >
               {subtitle}

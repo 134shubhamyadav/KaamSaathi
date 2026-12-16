@@ -46,10 +46,6 @@ class CanvasErrorBoundary extends Component<
   }
 }
 
-/**
- * Generates an environment map using RoomEnvironment + PMREMGenerator
- * for physically accurate reflections on brushed metallic gimbals and crystalline core.
- */
 const StudioEnvironment: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftwareGL }) => {
   const { gl, scene } = useThree();
 
@@ -60,7 +56,7 @@ const StudioEnvironment: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftwareGL }
     const roomEnv = new RoomEnvironment();
     const renderTarget = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = renderTarget.texture;
-    scene.environmentIntensity = 0.85;
+    scene.environmentIntensity = 0.9;
 
     return () => {
       scene.environment = null;
@@ -74,8 +70,7 @@ const StudioEnvironment: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftwareGL }
 };
 
 /**
- * Procedural 2D CanvasTexture for floating translucent 3D fintech glass slates
- * (renders clean graphic telemetry bars / arcs without CSS3D clipping issues).
+ * Light frosted alabaster 2D CanvasTexture for floating 3D fintech slates
  */
 function createSlateTexture(variant: "bars" | "gauge"): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
@@ -84,22 +79,19 @@ function createSlateTexture(variant: "bars" | "gauge"): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d");
 
   if (ctx) {
-    // Deep translucent navy surface
     const grad = ctx.createLinearGradient(0, 0, 384, 240);
-    grad.addColorStop(0, "rgba(12, 34, 66, 0.92)");
-    grad.addColorStop(1, "rgba(7, 27, 53, 0.96)");
+    grad.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+    grad.addColorStop(1, "rgba(238, 243, 248, 0.98)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 384, 240);
 
-    // Subtle hairline border inside texture
-    ctx.strokeStyle = "rgba(0, 186, 242, 0.35)";
+    ctx.strokeStyle = "rgba(37, 99, 235, 0.25)";
     ctx.lineWidth = 4;
     ctx.strokeRect(4, 4, 376, 232);
 
-    // Header bar accent
-    ctx.fillStyle = "rgba(0, 186, 242, 0.9)";
+    ctx.fillStyle = "#0099D6";
     ctx.fillRect(28, 28, 72, 8);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+    ctx.fillStyle = "rgba(21, 38, 61, 0.16)";
     ctx.fillRect(112, 28, 120, 8);
 
     if (variant === "bars") {
@@ -110,10 +102,10 @@ function createSlateTexture(variant: "bars" | "gauge"): THREE.CanvasTexture {
         const barGrad = ctx.createLinearGradient(0, y, 0, 204);
         if (idx >= 5) {
           barGrad.addColorStop(0, "#14B8A6");
-          barGrad.addColorStop(1, "rgba(20, 184, 166, 0.25)");
+          barGrad.addColorStop(1, "rgba(20, 184, 166, 0.35)");
         } else {
-          barGrad.addColorStop(0, "#00BAF2");
-          barGrad.addColorStop(1, "rgba(37, 99, 235, 0.25)");
+          barGrad.addColorStop(0, "#2563EB");
+          barGrad.addColorStop(1, "rgba(0, 153, 214, 0.35)");
         }
         ctx.fillStyle = barGrad;
         ctx.beginPath();
@@ -121,28 +113,26 @@ function createSlateTexture(variant: "bars" | "gauge"): THREE.CanvasTexture {
         ctx.fill();
       });
     } else {
-      // Semicircular wellness arc + horizontal milestone tracks
       ctx.lineWidth = 14;
       ctx.lineCap = "round";
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+      ctx.strokeStyle = "#DFE7F1";
       ctx.beginPath();
       ctx.arc(110, 152, 56, Math.PI, 0);
       ctx.stroke();
 
       const arcGrad = ctx.createLinearGradient(54, 152, 166, 152);
       arcGrad.addColorStop(0, "#2563EB");
-      arcGrad.addColorStop(0.5, "#00BAF2");
+      arcGrad.addColorStop(0.5, "#0099D6");
       arcGrad.addColorStop(1, "#14B8A6");
       ctx.strokeStyle = arcGrad;
       ctx.beginPath();
       ctx.arc(110, 152, 56, Math.PI, Math.PI * 1.82);
       ctx.stroke();
 
-      // Metric bars on the right
       [78, 116, 154].forEach((y, i) => {
-        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.fillStyle = "#DFE7F1";
         ctx.fillRect(198, y, 150, 12);
-        ctx.fillStyle = i === 0 ? "#14B8A6" : i === 1 ? "#00BAF2" : "#2563EB";
+        ctx.fillStyle = i === 0 ? "#14B8A6" : i === 1 ? "#0099D6" : "#15263D";
         ctx.fillRect(198, y, [122, 98, 134][i], 12);
       });
     }
@@ -166,7 +156,7 @@ const IncomeStreamTrail: React.FC<{
   const { curve, tubeGeo } = useMemo(() => {
     const vecs = points.map((p) => new THREE.Vector3(...p));
     const c = new THREE.CatmullRomCurve3(vecs);
-    const geo = new THREE.TubeGeometry(c, 52, 0.018, 10, false);
+    const geo = new THREE.TubeGeometry(c, 52, 0.017, 10, false);
     return { curve: c, tubeGeo: geo };
   }, [points]);
 
@@ -194,28 +184,28 @@ const IncomeStreamTrail: React.FC<{
         <meshStandardMaterial
           color={color}
           emissive={color}
-          emissiveIntensity={0.5}
+          emissiveIntensity={0.22}
           transparent
-          opacity={0.42}
-          roughness={0.3}
+          opacity={0.48}
+          roughness={0.25}
         />
       </mesh>
       <mesh ref={pulseRef}>
-        <sphereGeometry args={[0.058, 16, 16]} />
+        <sphereGeometry args={[0.056, 16, 16]} />
         <meshStandardMaterial
-          color="#FFFFFF"
+          color={color}
           emissive={color}
-          emissiveIntensity={2.4}
-          roughness={0.1}
+          emissiveIntensity={0.95}
+          roughness={0.12}
         />
       </mesh>
       <mesh ref={pulse2Ref}>
-        <sphereGeometry args={[0.042, 14, 14]} />
+        <sphereGeometry args={[0.04, 14, 14]} />
         <meshStandardMaterial
-          color="#FFFFFF"
+          color="#15263D"
           emissive={color}
-          emissiveIntensity={1.9}
-          roughness={0.1}
+          emissiveIntensity={0.75}
+          roughness={0.14}
         />
       </mesh>
     </group>
@@ -245,7 +235,7 @@ const FinancialEcosystemRig: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftware
   }, [barsTexture, gaugeTexture]);
 
   const particlePositions = useMemo(() => {
-    const count = 96;
+    const count = 88;
     const arr = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 6;
@@ -298,16 +288,16 @@ const FinancialEcosystemRig: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftware
 
   return (
     <group ref={masterRef} position={[0, 0.02, 0]}>
-      {/* Central Multi-Part Financial Intelligence Core */}
+      {/* Central Architectural Financial Intelligence Core */}
       <group ref={coreSpinRef}>
         <mesh>
           <octahedronGeometry args={[0.72, 0]} />
           <meshPhysicalMaterial
-            color="#0B2E59"
-            emissive="#00BAF2"
-            emissiveIntensity={0.28}
-            roughness={0.12}
-            metalness={0.62}
+            color="#2563EB"
+            emissive="#0099D6"
+            emissiveIntensity={0.14}
+            roughness={0.1}
+            metalness={0.48}
             clearcoat={isSoftwareGL ? 0.25 : 0.95}
             clearcoatRoughness={0.08}
           />
@@ -316,26 +306,26 @@ const FinancialEcosystemRig: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftware
           <icosahedronGeometry args={[0.36, 1]} />
           <meshStandardMaterial
             color="#00BAF2"
-            emissive="#00BAF2"
-            emissiveIntensity={1.4}
-            roughness={0.14}
+            emissive="#0099D6"
+            emissiveIntensity={0.65}
+            roughness={0.15}
           />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.88, 0.024, 16, 64]} />
-          <meshStandardMaterial color="#7DD3FC" metalness={0.86} roughness={0.16} />
+          <meshStandardMaterial color="#15263D" metalness={0.82} roughness={0.18} />
         </mesh>
       </group>
 
-      {/* Dual Orbital Gimbals */}
+      {/* Dual Brushed Orbital Gimbals */}
       <mesh ref={outerRingRef} rotation={[Math.PI * 0.42, 0.28, 0]}>
         <torusGeometry args={[1.34, 0.024, 16, 84]} />
         <meshStandardMaterial
           color="#2563EB"
           emissive="#2563EB"
-          emissiveIntensity={0.35}
-          metalness={0.78}
-          roughness={0.2}
+          emissiveIntensity={0.15}
+          metalness={0.74}
+          roughness={0.22}
         />
       </mesh>
       <mesh ref={innerRingRef} rotation={[Math.PI * 0.36, -0.44, 0]}>
@@ -343,29 +333,29 @@ const FinancialEcosystemRig: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftware
         <meshStandardMaterial
           color="#14B8A6"
           emissive="#14B8A6"
-          emissiveIntensity={0.45}
+          emissiveIntensity={0.2}
           metalness={0.72}
           roughness={0.22}
         />
       </mesh>
 
-      {/* Translucent Floating 3D Interface Slates (Physical depth without CSS3D overlap) */}
+      {/* Frosted Alabaster 3D Interface Slates */}
       <Float speed={1.5} floatIntensity={0.14} rotationIntensity={0.08}>
         <group position={[-1.42, 0.72, -0.45]} rotation={[0.08, 0.38, -0.06]}>
           <mesh>
             <boxGeometry args={[1.05, 0.66, 0.032]} />
             <meshPhysicalMaterial
-              color="#071B35"
-              metalness={0.35}
-              roughness={0.18}
+              color="#FFFFFF"
+              metalness={0.15}
+              roughness={0.15}
               clearcoat={isSoftwareGL ? 0.2 : 0.85}
               transparent
-              opacity={0.88}
+              opacity={0.95}
             />
           </mesh>
           <mesh position={[0, 0, 0.018]}>
             <planeGeometry args={[1.0, 0.62]} />
-            <meshBasicMaterial map={gaugeTexture} transparent opacity={0.95} />
+            <meshBasicMaterial map={gaugeTexture} transparent opacity={0.98} />
           </mesh>
         </group>
       </Float>
@@ -375,17 +365,17 @@ const FinancialEcosystemRig: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftware
           <mesh>
             <boxGeometry args={[1.08, 0.68, 0.032]} />
             <meshPhysicalMaterial
-              color="#071B35"
-              metalness={0.35}
-              roughness={0.18}
+              color="#FFFFFF"
+              metalness={0.15}
+              roughness={0.15}
               clearcoat={isSoftwareGL ? 0.2 : 0.85}
               transparent
-              opacity={0.88}
+              opacity={0.95}
             />
           </mesh>
           <mesh position={[0, 0, 0.018]}>
             <planeGeometry args={[1.02, 0.64]} />
-            <meshBasicMaterial map={barsTexture} transparent opacity={0.95} />
+            <meshBasicMaterial map={barsTexture} transparent opacity={0.98} />
           </mesh>
         </group>
       </Float>
@@ -393,13 +383,13 @@ const FinancialEcosystemRig: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftware
       {/* Protective Safety Arc */}
       <group ref={shieldRef} position={[0, -0.14, -0.95]}>
         <mesh rotation={[0.14, 0, Math.PI * 0.14]}>
-          <torusGeometry args={[1.68, 0.036, 16, 72, Math.PI * 1.1]} />
+          <torusGeometry args={[1.68, 0.034, 16, 72, Math.PI * 1.1]} />
           <meshStandardMaterial
             color="#14B8A6"
             emissive="#0D9488"
-            emissiveIntensity={0.5}
-            metalness={0.74}
-            roughness={0.2}
+            emissiveIntensity={0.22}
+            metalness={0.68}
+            roughness={0.22}
           />
         </mesh>
         <mesh position={[0, -1.58, 0.22]}>
@@ -407,9 +397,9 @@ const FinancialEcosystemRig: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftware
           <meshStandardMaterial
             color="#14B8A6"
             emissive="#14B8A6"
-            emissiveIntensity={0.62}
-            metalness={0.72}
-            roughness={0.2}
+            emissiveIntensity={0.25}
+            metalness={0.68}
+            roughness={0.22}
           />
         </mesh>
       </group>
@@ -424,12 +414,12 @@ const FinancialEcosystemRig: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftware
           },
           {
             pos: [1.66, 0.56, 0.36] as [number, number, number],
-            color: "#F59E0B",
+            color: "#D97706",
             rot: [0.4, -0.25, 0.3] as [number, number, number],
           },
           {
             pos: [0.06, 1.54, -0.35] as [number, number, number],
-            color: "#00BAF2",
+            color: "#0099D6",
             rot: [0.25, 0.4, -0.2] as [number, number, number],
           },
         ].map((token, idx) => (
@@ -440,9 +430,9 @@ const FinancialEcosystemRig: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftware
                 <meshStandardMaterial
                   color={token.color}
                   emissive={token.color}
-                  emissiveIntensity={0.36}
-                  metalness={0.82}
-                  roughness={0.16}
+                  emissiveIntensity={0.18}
+                  metalness={0.78}
+                  roughness={0.18}
                 />
               </mesh>
               <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.03]}>
@@ -462,7 +452,7 @@ const FinancialEcosystemRig: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftware
           [-0.6, -0.15, 0.08],
           [0, 0, 0],
         ]}
-        color="#00BAF2"
+        color="#0099D6"
         speed={0.28}
         phaseOffset={0.1}
       />
@@ -489,16 +479,16 @@ const FinancialEcosystemRig: React.FC<{ isSoftwareGL: boolean }> = ({ isSoftware
         phaseOffset={0.32}
       />
 
-      {/* Ambient Starfield Particles */}
+      {/* Subtle Ambient Dust Nodes */}
       <points>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[particlePositions, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          color="#38BDF8"
+          color="#2563EB"
           size={0.036}
           transparent
-          opacity={0.56}
+          opacity={0.32}
           sizeAttenuation
         />
       </points>
@@ -536,12 +526,12 @@ export const KaamSaathiHero3D: React.FC = () => {
 
   return (
     <CanvasErrorBoundary fallback={<HeroVisualFallback />}>
-      <div className="relative w-full h-[450px] lg:h-[530px] rounded-3xl overflow-hidden bg-gradient-to-br from-[#071B35] via-[#0B2342] to-[#081C38] border border-white/10 shadow-[0_32px_80px_-22px_rgba(7,27,53,0.52)]">
+      <div className="relative w-full h-[450px] lg:h-[530px] rounded-3xl overflow-hidden bg-gradient-to-br from-[#FFFFFF] via-[#F5F8FC] to-[#E6EFFA] border border-[#DFE7F1] shadow-[0_28px_72px_-24px_rgba(21,38,61,0.16)]">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(circle at 50% 50%, rgba(0, 186, 242, 0.2) 0%, rgba(20, 184, 166, 0.08) 42%, transparent 74%)",
+              "radial-gradient(circle at 50% 50%, rgba(0, 186, 242, 0.14) 0%, rgba(37, 99, 235, 0.06) 44%, transparent 74%)",
           }}
         />
 
@@ -552,7 +542,7 @@ export const KaamSaathiHero3D: React.FC = () => {
             antialias: !isSoftwareGL,
             alpha: true,
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.08,
+            toneMappingExposure: 1.05,
             powerPreference: "high-performance",
           }}
           onCreated={({ gl }) => {
@@ -564,67 +554,67 @@ export const KaamSaathiHero3D: React.FC = () => {
             canvas.addEventListener("webglcontextlost", handleLost, false);
           }}
         >
-          <ambientLight intensity={0.72} />
-          <directionalLight position={[5, 6, 5]} intensity={1.7} color="#F8FAFC" />
-          <directionalLight position={[-5, -3, 4]} intensity={1.05} color="#00BAF2" />
-          <pointLight position={[0, -2.5, 2]} intensity={1.35} color="#14B8A6" />
+          <ambientLight intensity={1.15} />
+          <directionalLight position={[5, 6, 5]} intensity={1.65} color="#FFFFFF" />
+          <directionalLight position={[-5, -3, 4]} intensity={0.95} color="#00BAF2" />
+          <pointLight position={[0, -2.5, 2]} intensity={1.0} color="#14B8A6" />
 
           <StudioEnvironment isSoftwareGL={isSoftwareGL} />
           <FinancialEcosystemRig isSoftwareGL={isSoftwareGL} />
         </Canvas>
 
-        {/* Crisp DOM HUD Cards safely anchored in corners (zero backdrop-filter over canvas per Three.js perf rules) */}
-        <div className="pointer-events-none absolute top-4 left-4 z-10 w-[196px] rounded-2xl bg-[#0B203D]/95 border border-white/15 px-3.5 py-3 shadow-xl">
+        {/* Crisp Light Editorial HUD Cards anchored cleanly in corners */}
+        <div className="pointer-events-none absolute top-4 left-4 z-10 w-[198px] rounded-2xl bg-white/95 border border-[#DFE7F1] px-3.5 py-3 shadow-[0_14px_32px_-12px_rgba(21,38,61,0.14)]">
           <div className="flex items-center justify-between text-[11px] font-semibold">
-            <span className="text-[#00BAF2] flex items-center gap-1">
+            <span className="text-[#2563EB] flex items-center gap-1">
               <Sparkles className="w-3 h-3" aria-hidden="true" />
               {hud.scoreLabel}
             </span>
-            <span className="text-[#14B8A6]">{hud.scoreStatus}</span>
+            <span className="text-[#0D9488]">{hud.scoreStatus}</span>
           </div>
-          <div className="mt-1 font-mono text-lg font-bold text-white tabular-nums">
-            784 <span className="text-xs font-normal text-slate-300">/ 1000</span>
+          <div className="mt-1 font-mono text-lg font-bold text-[#15263D] tabular-nums">
+            784 <span className="text-xs font-normal text-[#607188]">/ 1000</span>
           </div>
-          <div className="mt-2 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-            <div className="h-full w-[78%] rounded-full bg-gradient-to-r from-[#00BAF2] to-[#14B8A6]" />
+          <div className="mt-2 h-1.5 w-full rounded-full bg-[#EEF3F8] overflow-hidden">
+            <div className="h-full w-[78%] rounded-full bg-gradient-to-r from-[#2563EB] via-[#0099D6] to-[#14B8A6]" />
           </div>
         </div>
 
-        <div className="pointer-events-none absolute top-4 right-4 z-10 w-[205px] rounded-2xl bg-[#0B203D]/95 border border-white/15 px-3.5 py-3 shadow-xl">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
+        <div className="pointer-events-none absolute top-4 right-4 z-10 w-[205px] rounded-2xl bg-white/95 border border-[#DFE7F1] px-3.5 py-3 shadow-[0_14px_32px_-12px_rgba(21,38,61,0.14)]">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#D97706]">
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{hud.runwayLabel}</span>
           </div>
-          <div className="mt-1 font-mono text-base font-bold text-white tabular-nums">
+          <div className="mt-1 font-mono text-base font-bold text-[#15263D] tabular-nums">
             {hud.runwayValue}
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-300 tabular-nums">{hud.runwaySub}</div>
+          <div className="mt-0.5 text-[11px] text-[#607188] tabular-nums">{hud.runwaySub}</div>
         </div>
 
-        <div className="pointer-events-none absolute bottom-11 right-4 z-10 w-[238px] rounded-2xl bg-[#0B203D]/95 border border-white/15 px-3.5 py-3 shadow-xl flex items-center justify-between gap-3">
+        <div className="pointer-events-none absolute bottom-11 right-4 z-10 w-[238px] rounded-2xl bg-white/95 border border-[#DFE7F1] px-3.5 py-3 shadow-[0_14px_32px_-12px_rgba(21,38,61,0.14)] flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-1 text-[11px] font-semibold text-[#14B8A6]">
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-[#0D9488]">
               <TrendingUp className="w-3 h-3 shrink-0" aria-hidden="true" />
               <span className="truncate">{hud.safeLabel}</span>
             </div>
-            <div className="mt-1 font-mono text-base font-bold text-white tabular-nums whitespace-nowrap">
-              ₹1,840 <span className="text-[11px] font-normal text-slate-300">{hud.safeUnit}</span>
+            <div className="mt-1 font-mono text-base font-bold text-[#15263D] tabular-nums whitespace-nowrap">
+              ₹1,840 <span className="text-[11px] font-normal text-[#607188]">{hud.safeUnit}</span>
             </div>
           </div>
           <div className="flex items-end gap-1 h-9 shrink-0" aria-hidden="true">
             {[12, 19, 15, 25, 22, 32].map((h, i) => (
               <span
                 key={i}
-                className={`w-1.5 rounded-t-xs ${i >= 4 ? "bg-[#14B8A6]" : "bg-[#00BAF2]/85"}`}
+                className={`w-1.5 rounded-t-xs ${i >= 4 ? "bg-[#14B8A6]" : "bg-[#2563EB]/85"}`}
                 style={{ height: `${h}px` }}
               />
             ))}
           </div>
         </div>
 
-        <div className="pointer-events-none absolute bottom-3.5 left-5 right-5 z-10 flex items-center justify-between text-[11px] text-slate-300/85">
+        <div className="pointer-events-none absolute bottom-3.5 left-5 right-5 z-10 flex items-center justify-between text-[11px] text-[#607188]">
           <span className="font-medium tracking-wide">{hud.bottomCaption}</span>
-          <span className="font-mono text-sky-300/90">{hud.inspectHint}</span>
+          <span className="font-mono text-[#2563EB]">{hud.inspectHint}</span>
         </div>
       </div>
     </CanvasErrorBoundary>

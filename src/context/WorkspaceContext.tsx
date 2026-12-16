@@ -12,7 +12,8 @@ import type {
 
 const STORAGE_KEY = "kaamsaathi_workspace_v1";
 
-export type AiProviderSelection = "auto" | "gemini" | "openai" | "groq" | "openrouter";
+export type AiProviderSelection = "groq";
+const GROQ_MODELS = new Set(["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]);
 
 interface PersistedWorkspace {
   bundles: Record<string, DemoBundle>;
@@ -66,10 +67,19 @@ function buildDefaultWorkspace(): PersistedWorkspace {
     bundles: createDemoBundles(),
     activeProfileId: "rahul",
     language: "en",
-    aiProvider: "auto",
+    aiProvider: "groq",
     aiModel: "",
-    enableFallback: true,
+    enableFallback: false,
     chatByProfile: {},
+  };
+}
+
+function sanitizePersistedAi(parsed: Partial<PersistedWorkspace>): Pick<PersistedWorkspace, "aiProvider" | "aiModel" | "enableFallback"> {
+  const aiModel = typeof parsed.aiModel === "string" && GROQ_MODELS.has(parsed.aiModel) ? parsed.aiModel : "";
+  return {
+    aiProvider: "groq",
+    aiModel,
+    enableFallback: false,
   };
 }
 
@@ -88,6 +98,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           return {
             ...buildDefaultWorkspace(),
             ...parsed,
+            ...sanitizePersistedAi(parsed),
           };
         }
       }
@@ -133,6 +144,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           setWorkspace((prev) => ({
             ...prev,
             ...serverState,
+            ...sanitizePersistedAi(serverState),
           }));
         }
       })

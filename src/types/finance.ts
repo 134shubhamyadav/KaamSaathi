@@ -122,7 +122,7 @@ export interface SevenDayForecastResult {
 }
 
 export interface AiProviderOption {
-  id: "gemini" | "openai" | "groq" | "openrouter";
+  id: "groq";
   label: string;
   available: boolean;
   defaultModel: string;
