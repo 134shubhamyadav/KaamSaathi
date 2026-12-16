@@ -1,0 +1,6 @@
+{
+  "name": "Paytm KaamSaathi",
+  "description": "Financial operating system for India's gig workforce. Manage irregular earnings, KaamScore wellness, 7-day forecasts, savings, and safety nets.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
