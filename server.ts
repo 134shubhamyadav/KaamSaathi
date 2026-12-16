@@ -6,6 +6,7 @@ import { createServer as createViteServer } from "vite";
 import {
   generateAiText,
   getProviderCatalog,
+  getProviderCatalogAsync,
   streamGroqChat,
   type AiProviderId,
   type ChatTurn,
@@ -39,9 +40,9 @@ function writePersistedState(state: Record<string, unknown>): void {
 }
 
 // Health & available AI providers (never exposes keys)
-app.get("/api/ai/providers", (_req, res) => {
+app.get("/api/ai/providers", async (_req, res) => {
   res.json({
-    providers: getProviderCatalog(),
+    providers: await getProviderCatalogAsync(),
   });
 });
 
@@ -219,12 +220,9 @@ Strict rules:
 Worker Verified Context:
 ${JSON.stringify(financialContext ?? {}, null, 2)}`;
 
-  const catalog = getProviderCatalog();
+  const catalog = await getProviderCatalogAsync();
   const groqConfig = catalog.find((p) => p.id === "groq");
-  const chosenModel =
-    model && groqConfig?.models.includes(model)
-      ? model
-      : groqConfig?.defaultModel ?? "llama-3.3-70b-versatile";
+  const requestedModel = typeof model === "string" && model.trim() ? model.trim() : groqConfig?.defaultModel;
 
   if (!groqConfig?.available) {
     res.status(502).json({
@@ -240,11 +238,13 @@ ${JSON.stringify(financialContext ?? {}, null, 2)}`;
     res.setHeader("Connection", "keep-alive");
 
     try {
-      res.write(`data: ${JSON.stringify({ type: "meta", providerUsed: "groq", modelUsed: chosenModel })}\n\n`);
       await streamGroqChat({
-        model: chosenModel,
+        model: requestedModel,
         systemInstruction,
         messages: sanitizedMessages,
+        onMeta: (meta) => {
+          res.write(`data: ${JSON.stringify({ type: "meta", ...meta })}\n\n`);
+        },
         onDelta: (chunk) => {
           res.write(`data: ${JSON.stringify({ type: "delta", text: chunk })}\n\n`);
         },
@@ -263,7 +263,7 @@ ${JSON.stringify(financialContext ?? {}, null, 2)}`;
   try {
     const result = await generateAiText({
       provider: "groq",
-      model: chosenModel,
+      model: requestedModel,
       systemInstruction,
       messages: sanitizedMessages,
     });

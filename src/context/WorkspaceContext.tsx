@@ -13,7 +13,6 @@ import type {
 const STORAGE_KEY = "kaamsaathi_workspace_v1";
 
 export type AiProviderSelection = "groq";
-const GROQ_MODELS = new Set(["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]);
 
 interface PersistedWorkspace {
   bundles: Record<string, DemoBundle>;
@@ -75,10 +74,17 @@ function buildDefaultWorkspace(): PersistedWorkspace {
 }
 
 function sanitizePersistedAi(parsed: Partial<PersistedWorkspace>): Pick<PersistedWorkspace, "aiProvider" | "aiModel" | "enableFallback"> {
-  const aiModel = typeof parsed.aiModel === "string" && GROQ_MODELS.has(parsed.aiModel) ? parsed.aiModel : "";
+  const rawModel = typeof parsed.aiModel === "string" ? parsed.aiModel.trim() : "";
+  const isLegacyNonGroq =
+    !rawModel ||
+    rawModel.startsWith("gemini") ||
+    rawModel.startsWith("gpt-4o") ||
+    rawModel.startsWith("gpt-4.1") ||
+    rawModel === "openai/gpt-4o-mini" ||
+    rawModel === "meta-llama/llama-3.3-70b-instruct";
   return {
     aiProvider: "groq",
-    aiModel,
+    aiModel: isLegacyNonGroq ? "" : rawModel,
     enableFallback: false,
   };
 }
@@ -129,6 +135,14 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       .then((data) => {
         if (mounted && Array.isArray(data?.providers)) {
           setAvailableProviders(data.providers);
+          const groq = data.providers.find((p: AiProviderOption) => p.id === "groq");
+          if (groq?.models?.length) {
+            setWorkspace((prev) =>
+              prev.aiModel && !groq.models.includes(prev.aiModel)
+                ? { ...prev, aiModel: "" }
+                : prev
+            );
+          }
         }
       })
       .catch(() => {});

@@ -374,7 +374,7 @@ export const AssistantView: React.FC = () => {
         let buffer = "";
         let accumulated = "";
         let metaProvider = "groq";
-        let metaModel = "llama-3.3-70b-versatile";
+        let metaModel = selectedProviderMeta?.defaultModel || "";
 
         while (true) {
           const { done, value } = await reader.read();
@@ -607,11 +607,14 @@ export const AssistantView: React.FC = () => {
             <div>
               <label className="block font-medium text-[#607188] mb-1">Groq Model</label>
               <select
-                value={aiModel || selectedProviderMeta?.defaultModel || "llama-3.3-70b-versatile"}
+                value={aiModel}
                 onChange={(e) => setAiModel(e.target.value)}
                 className="w-full px-2.5 py-1.5 rounded-xl border border-[#DFE7F1] bg-white text-[#15263D]"
               >
-                {(selectedProviderMeta?.models ?? ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]).map((m) => (
+                <option value="">
+                  Auto ({selectedProviderMeta?.defaultModel || "Best available"})
+                </option>
+                {(selectedProviderMeta?.models ?? []).map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>
